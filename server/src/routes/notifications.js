@@ -8,9 +8,10 @@ const router = Router();
 router.use(authenticate);
 
 const NOTIFICATION_SELECT = `
-  SELECT n.*, u.full_name AS author_name
+  SELECT n.*, u.full_name AS author_name, s.full_name AS student_name
   FROM notifications n
   LEFT JOIN users u ON u.id = n.created_by
+  LEFT JOIN students s ON s.id = n.student_id
 `;
 
 const AUDIENCES = ['all', 'student', 'manager'];
@@ -36,6 +37,11 @@ router.get('/', (req, res) => {
   where.push(`n.audience IN (${audiences.map(() => '?').join(', ')})`);
   params.push(...audiences);
 
+  if (req.user.role === 'student') {
+    where.push('(n.student_id IS NULL OR n.student_id = ?)');
+    params.push(req.userRow.student_id ?? -1);
+  }
+
   if (req.query.audience && AUDIENCES.includes(String(req.query.audience))) {
     where.push('n.audience = ?');
     params.push(String(req.query.audience));
@@ -57,6 +63,13 @@ router.get('/:id', (req, res) => {
   if (!visibleAudiences(req.user.role).includes(notification.audience)) {
     throw forbidden('Bạn không có quyền xem thông báo này.');
   }
+  if (
+    req.user.role === 'student' &&
+    notification.studentId !== null &&
+    notification.studentId !== req.userRow.student_id
+  ) {
+    throw forbidden('Bạn không có quyền xem thông báo này.');
+  }
   res.json({ notification });
 });
 
@@ -67,15 +80,24 @@ router.post('/', authorize('manager', 'admin'), (req, res) => {
   if (!title) throw badRequest('Tiêu đề thông báo là bắt buộc.');
   if (!content) throw badRequest('Nội dung thông báo là bắt buộc.');
 
-  const audience = body.audience || 'all';
+  let audience = body.audience || 'all';
   if (!AUDIENCES.includes(audience)) throw badRequest('Đối tượng nhận thông báo không hợp lệ.');
+
+  let studentId = null;
+  if (body.studentId !== undefined && body.studentId !== null && body.studentId !== '') {
+    studentId = Number(body.studentId);
+    const student = db.prepare('SELECT id FROM students WHERE id = ?').get(studentId);
+    if (!student) throw badRequest('Sinh viên nhận thông báo không tồn tại.');
+    audience = 'student';
+  }
 
   const info = db
     .prepare(
-      `INSERT INTO notifications (title, content, audience, is_pinned, created_by, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
+      `INSERT INTO notifications
+         (title, content, audience, student_id, is_pinned, created_by, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))`,
     )
-    .run(title, content, audience, body.isPinned ? 1 : 0, req.userRow.id);
+    .run(title, content, audience, studentId, body.isPinned ? 1 : 0, req.userRow.id);
 
   res.status(201).json({ notification: getNotification(Number(info.lastInsertRowid)) });
 });
@@ -90,15 +112,28 @@ router.put('/:id', authorize('manager', 'admin'), (req, res) => {
   const content = body.content !== undefined ? String(body.content).trim() : current.content;
   if (!title) throw badRequest('Tiêu đề thông báo là bắt buộc.');
   if (!content) throw badRequest('Nội dung thông báo là bắt buộc.');
-  const audience = body.audience ?? current.audience;
+  let audience = body.audience ?? current.audience;
   if (!AUDIENCES.includes(audience)) throw badRequest('Đối tượng nhận thông báo không hợp lệ.');
+
+  let studentId = current.student_id ?? null;
+  if (body.studentId !== undefined) {
+    if (body.studentId === null || body.studentId === '') {
+      studentId = null;
+    } else {
+      studentId = Number(body.studentId);
+      const student = db.prepare('SELECT id FROM students WHERE id = ?').get(studentId);
+      if (!student) throw badRequest('Sinh viên nhận thông báo không tồn tại.');
+      audience = 'student';
+    }
+  }
   const isPinned = body.isPinned !== undefined ? (body.isPinned ? 1 : 0) : current.is_pinned;
 
   db.prepare(
     `UPDATE notifications
-     SET title = ?, content = ?, audience = ?, is_pinned = ?, updated_at = datetime('now')
+     SET title = ?, content = ?, audience = ?, student_id = ?, is_pinned = ?,
+         updated_at = datetime('now')
      WHERE id = ?`,
-  ).run(title, content, audience, isPinned, id);
+  ).run(title, content, audience, studentId, isPinned, id);
 
   res.json({ notification: getNotification(id) });
 });
