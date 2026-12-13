@@ -8,6 +8,7 @@ import {
   formatDate,
   formatDateOnly,
   formatInvoiceStatus,
+  formatListingStatus,
   formatMaintenanceStatus,
   formatMoney,
   formatPeriod,
@@ -46,6 +47,10 @@ function invoiceVariant(status) {
 
 function maintenanceVariant(status) {
   return { pending: 'warning', in_progress: 'info', done: 'success' }[status] || 'neutral';
+}
+
+function listingVariant(status) {
+  return { open: 'success', closed: 'neutral', expired: 'warning', cancelled: 'neutral' }[status] || 'neutral';
 }
 
 export default function Dashboard() {
@@ -196,6 +201,20 @@ function ManagerDashboard({ user }) {
               hint="Cần quản lý phê duyệt"
               tone={stats.pendingTransfers > 0 ? 'warning' : 'primary'}
             />
+            <StatCard
+              icon="search"
+              label="Tin nhượng chỗ đang mở"
+              value={stats.openListings ?? 0}
+              hint={`${stats.pendingListingRequests ?? 0} yêu cầu nhận chỗ chờ duyệt`}
+              tone={(stats.openListings ?? 0) > 0 ? 'info' : 'primary'}
+            />
+            <StatCard
+              icon="inbox"
+              label="Yêu cầu nhận chỗ chờ"
+              value={stats.pendingListingRequests ?? 0}
+              hint={`${stats.approvedListingRequests ?? 0} yêu cầu đã duyệt`}
+              tone={(stats.pendingListingRequests ?? 0) > 0 ? 'warning' : 'primary'}
+            />
           </div>
 
           <div className="grid-2">
@@ -269,6 +288,10 @@ function ManagerDashboard({ user }) {
               <div className="grid-2">
                 <Link className="btn btn-secondary btn-block" to="/nhuong-cho">
                   <Icon name="swap" size={16} /> Duyệt nhượng chỗ ({stats.pendingTransfers})
+                </Link>
+                <Link className="btn btn-secondary btn-block" to="/nhuong-cho">
+                  <Icon name="inbox" size={16} /> Duyệt yêu cầu nhận chỗ (
+                  {stats.pendingListingRequests ?? 0})
                 </Link>
                 <Link className="btn btn-secondary btn-block" to="/sua-chua">
                   <Icon name="wrench" size={16} /> Xử lý sửa chữa ({stats.pendingMaintenance})
@@ -455,6 +478,57 @@ function ManagerDashboard({ user }) {
                           <td>
                             <Badge variant={maintenanceVariant(row.status)}>
                               {formatMaintenanceStatus(row.status)}
+                            </Badge>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="card mt">
+            <div className="card-header">
+              <h3 className="card-title">Tin nhượng chỗ gần đây</h3>
+              <Link className="btn btn-ghost btn-sm" to="/nhuong-cho">
+                Xem tất cả →
+              </Link>
+            </div>
+            <div className="card-body flush">
+              {!data.recentListings || data.recentListings.length === 0 ? (
+                <EmptyState icon="swap" title="Chưa có tin nhượng chỗ" />
+              ) : (
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Tin đăng</th>
+                        <th>Người đăng</th>
+                        <th>Phòng / giường</th>
+                        <th>Hết hạn</th>
+                        <th>Yêu cầu chờ</th>
+                        <th>Trạng thái</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.recentListings.map((row) => (
+                        <tr key={row.id}>
+                          <td className="cell-strong">{row.title}</td>
+                          <td>
+                            {row.studentName}
+                            <div className="cell-sub">{row.mssv}</div>
+                          </td>
+                          <td>
+                            {row.roomCode || '—'}
+                            {row.bedCode ? ` · ${row.bedCode}` : ''}
+                          </td>
+                          <td>{formatDateOnly(row.expiresAt)}</td>
+                          <td>{row.pendingRequests}</td>
+                          <td>
+                            <Badge variant={listingVariant(row.status)}>
+                              {formatListingStatus(row.status)}
                             </Badge>
                           </td>
                         </tr>
