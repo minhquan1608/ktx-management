@@ -60,6 +60,17 @@ router.get('/', (_req, res) => {
   );
   const pendingTransfers = count("SELECT COUNT(*) AS c FROM bed_transfers WHERE status = 'pending'");
 
+  // --- Sprint 3: tin đăng nhượng chỗ công khai ---
+  const openListings = count(
+    "SELECT COUNT(*) AS c FROM transfer_listings WHERE status = 'open' AND date(expires_at) >= date('now')",
+  );
+  const pendingListingRequests = count(
+    "SELECT COUNT(*) AS c FROM transfer_requests WHERE status = 'pending'",
+  );
+  const approvedListingRequests = count(
+    "SELECT COUNT(*) AS c FROM transfer_requests WHERE status = 'approved'",
+  );
+
   const recentApplications = db
     .prepare(
       `SELECT a.id, a.status, a.created_at, s.mssv, s.full_name AS student_name,
@@ -113,6 +124,23 @@ router.get('/', (_req, res) => {
     )
     .all();
 
+  const recentListings = db
+    .prepare(
+      `SELECT l.id, l.title, l.status, l.expires_at, l.created_at,
+              s.mssv, s.full_name AS student_name, r.code AS room_code, bd.code AS bed_code,
+              b.name AS building_name,
+              (SELECT COUNT(*) FROM transfer_requests tr
+                WHERE tr.listing_id = l.id AND tr.status = 'pending') AS pending_requests
+       FROM transfer_listings l
+       JOIN students s ON s.id = l.student_id
+       LEFT JOIN rooms r ON r.id = l.room_id
+       LEFT JOIN beds bd ON bd.id = l.bed_id
+       LEFT JOIN buildings b ON b.id = r.building_id
+       ORDER BY CASE l.status WHEN 'open' THEN 0 ELSE 1 END, l.created_at DESC, l.id DESC
+       LIMIT 5`,
+    )
+    .all();
+
   res.json({
     stats: {
       buildings,
@@ -137,6 +165,9 @@ router.get('/', (_req, res) => {
       periodInvoiced,
       pendingMaintenance,
       pendingTransfers,
+      openListings,
+      pendingListingRequests,
+      approvedListingRequests,
     },
     recentApplications: recentApplications.map((row) => ({
       id: row.id,
@@ -177,6 +208,19 @@ router.get('/', (_req, res) => {
       mssv: row.mssv,
       studentName: row.student_name,
       roomCode: row.room_code,
+    })),
+    recentListings: recentListings.map((row) => ({
+      id: row.id,
+      title: row.title,
+      status: row.status,
+      expiresAt: row.expires_at,
+      createdAt: row.created_at,
+      mssv: row.mssv,
+      studentName: row.student_name,
+      roomCode: row.room_code,
+      bedCode: row.bed_code,
+      buildingName: row.building_name,
+      pendingRequests: row.pending_requests ?? 0,
     })),
   });
 });
