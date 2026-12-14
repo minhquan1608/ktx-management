@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { Icon } from '../components/icons.jsx';
 
@@ -12,20 +12,24 @@ const DEMO_ACCOUNTS = [
 export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice] = useState(location.state?.message || '');
   const [submitting, setSubmitting] = useState(false);
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) {
+    return <Navigate to={user.mustChangePassword ? '/doi-mat-khau' : '/'} replace />;
+  }
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
     setSubmitting(true);
     try {
-      await login(username.trim(), password);
-      navigate('/', { replace: true });
+      const logged = await login(username.trim(), password);
+      navigate(logged.mustChangePassword ? '/doi-mat-khau' : '/', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -74,6 +78,13 @@ export default function Login() {
               autoComplete="current-password"
             />
           </label>
+
+          {notice ? (
+            <div className="alert alert-success">
+              <Icon name="check" size={16} />
+              <span>{notice}</span>
+            </div>
+          ) : null}
 
           {error ? (
             <div className="alert alert-error">
