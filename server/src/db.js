@@ -55,7 +55,7 @@ function migrateSchema() {
   addColumn('maintenance_requests', 'handled_by', 'INTEGER');
   addColumn('maintenance_requests', 'updated_at', 'TEXT');
 
-  // Sprint 4: đổi mật khẩu lần đầu và vô hiệu hóa phiên đăng nhập cũ.
+  // Sprint 3 (bổ sung 3.5): đổi mật khẩu lần đầu và vô hiệu hóa phiên đăng nhập cũ.
   addColumn('users', 'must_change_password', 'INTEGER NOT NULL DEFAULT 0');
   addColumn('users', 'token_version', 'INTEGER NOT NULL DEFAULT 0');
 
