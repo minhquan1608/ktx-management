@@ -1,13 +1,13 @@
-# Kế hoạch kiểm thử & kết quả kiểm thử (Sprint 1–3)
+# Kế hoạch kiểm thử & kết quả kiểm thử (Sprint 1–3, gồm bổ sung tạo tài khoản)
 
 | Thông tin | Nội dung |
 |---|---|
 | Dự án | Hệ thống Quản lý Ký túc xá (QLKTX) |
-| Sprint | Sprint 1 (27/10 – 09/11/2026) · Sprint 2 (10/11 – 23/11/2026) · Sprint 3 (24/11 – 07/12/2026) |
+| Sprint | Sprint 1 (27/10 – 09/11/2026) · Sprint 2 (10/11 – 23/11/2026) · Sprint 3 (24/11 – 07/12/2026) · bổ sung 08–10/12/2026 |
 | Người phụ trách | Phạm Mạnh Hùng |
-| Phiên bản tài liệu | 3.0 – 01/12/2026 |
+| Phiên bản tài liệu | 4.0 – 13/12/2026 |
 | Công cụ | `node --test` (built-in), `fetch`, SQLite tạm |
-| Kết quả tổng hợp | **13/13 test tích hợp PASS** · kiểm thử thủ công **41/41 PASS** |
+| Kết quả tổng hợp | **17/17 test tích hợp PASS** · kiểm thử thủ công **41/41 PASS** + 8 bước kiểm thử trình duyệt phần bổ sung |
 
 ## 1. Mục tiêu kiểm thử
 
@@ -24,6 +24,7 @@
 11. **Sprint 3:** xác nhận sinh viên đăng tin nhượng chỗ công khai, tìm kiếm và gửi yêu cầu nhận chỗ.
 12. **Sprint 3:** xác nhận quản lý duyệt yêu cầu, hệ thống tự cập nhật giường/hợp đồng và đóng tin.
 13. **Sprint 3:** xác nhận chặn tin trùng, yêu cầu trùng, tin hết hạn và thông báo cá nhân cho hai bên.
+14. **Sprint 3 (bổ sung):** xác nhận nhập tài khoản từ Excel, buộc đổi mật khẩu lần đầu, đổi mật khẩu và vô hiệu hóa phiên cũ.
 
 ## 2. Phạm vi kiểm thử
 
@@ -32,7 +33,8 @@
 | API: auth, buildings, rooms, beds, students, applications, users, stats | Kiểm thử tải (load test) quy mô lớn |
 | API Sprint 2: contracts, invoices, transfers, notifications, maintenance, reports | Kiểm thử bảo mật chuyên sâu (pen-test) |
 | API Sprint 3: listings (tin đăng + yêu cầu nhận chỗ), thông báo cá nhân | Đa ngôn ngữ, trình duyệt cũ |
-| Giao diện: 14 trang React + layout + menu theo vai trò | Gửi email/SMS thật |
+| API bổ sung: nhập Excel, tải file mẫu, đổi mật khẩu | Kiểm thử tải 10.000+ dòng |
+| Giao diện: 15 trang React + layout + menu theo vai trò | Gửi email/SMS thật |
 | CSDL: ràng buộc, unique index, transaction nhiều bước | Thanh toán trực tuyến |
 | Luồng end-to-end đăng ký, hợp đồng, hóa đơn, nhượng chỗ, tin đăng | Triển khai đa máy chủ |
 
@@ -59,7 +61,7 @@ flowchart LR
     D --> E[Regression trước báo cáo]
 ```
 
-- **Tự động:** 13 test tích hợp bao phủ API Sprint 1, Sprint 2 và Sprint 3, chạy bằng một lệnh.
+- **Tự động:** 17 test tích hợp bao phủ API Sprint 1, Sprint 2, Sprint 3 và phần bổ sung, chạy bằng một lệnh.
 - **Thủ công:** checklist 41 mục trên giao diện thật, thực hiện trước buổi demo.
 - **Regression:** chạy lại `npm test` + `npm run build` sau mỗi thay đổi lớn.
 
@@ -98,13 +100,25 @@ flowchart LR
 | Task | Acceptance criteria | Test case |
 |---|---|---|
 | 3.1 | Quy tắc tin đăng và nhận chỗ được tài liệu hóa | Review `docs/11`, `docs/12` mục Sprint 3 |
-| 3.2 | SV đăng tin nhượng chỗ, mỗi SV chỉ một tin mở | Test 12 (tạo tin + trùng tin) |
-| 3.2 | Tin có thời hạn, tự hết hạn, chủ tin đóng được | Test 12 (hạn quá khứ → 400, đóng tin) |
-| 3.3 | SV khác tìm thấy tin và gửi yêu cầu nhận chỗ | Test 12 (chợ tin + tạo yêu cầu) |
-| 3.3 | Chặn yêu cầu trùng, yêu cầu tin của mình | Test 12 (409 và 400) |
-| 3.4 | Quản lý duyệt: tự cập nhật giường/hợp đồng, đóng tin, từ chối yêu cầu còn lại | Test 12 (duyệt + kiểm tra SV/giường/tin) |
-| 3.4 | Thông báo cá nhân cho cả hai bên, không lộ thông báo người khác | Test 12 (notifications) |
-| 3.5 | Dashboard Sprint 3 có tin mở và yêu cầu chờ | Test 13 |
+| 3.1 | SV đăng tin nhượng chỗ, mỗi SV chỉ một tin mở | Test 12 (tạo tin + trùng tin) |
+| 3.1 | Tin có thời hạn, tự hết hạn, chủ tin đóng được | Test 12 (hạn quá khứ → 400, đóng tin) |
+| 3.1 | SV khác tìm thấy tin và gửi yêu cầu nhận chỗ | Test 12 (chợ tin + tạo yêu cầu) |
+| 3.1 | Chặn yêu cầu trùng, yêu cầu tin của mình | Test 12 (409 và 400) |
+| 3.2 | Quản lý duyệt: tự cập nhật giường/hợp đồng, đóng tin, từ chối yêu cầu còn lại | Test 12 (duyệt + kiểm tra SV/giường/tin) |
+| 3.3 | Thông báo cá nhân cho cả hai bên, không lộ thông báo người khác | Test 12 (notifications) |
+| 3.4 | Dashboard Sprint 3 có tin mở và yêu cầu chờ | Test 13 |
+
+### 5.4. Sprint 3 – bổ sung (nhập tài khoản & đổi mật khẩu)
+
+| Task | Acceptance criteria | Test case |
+|---|---|---|
+| 3.5 (bổ sung) | Tải file mẫu, nhập tối đa 1000 dòng, thống kê và tự tải file kết quả | Test 14, 15 |
+| 3.5 (bổ sung) | Bắt buộc MSSV + họ tên, giữ số 0 đầu, chuẩn hóa ngày sinh/giới tính/email/SĐT | Test 15 |
+| 3.5 (bổ sung) | Lỗi từng dòng không dừng cả file; MSSV đã tồn tại được ghi vào sheet `Lỗi` | Test 15 |
+| 3.5 (bổ sung) | Từ chối file sai định dạng, thiếu cột, quá 1000 dòng, có công thức hoặc macro | Test 17 |
+| 3.5 (bổ sung) | Tài khoản mới bị chặn 403 trước khi đổi; đổi xong token cũ bị 401 | Test 16 |
+| 3.5 (bổ sung) | Đổi mật khẩu: sai hiện tại, trùng cũ, xác nhận lệch, mật khẩu yếu bị từ chối | Test 16 |
+| 3.5 (bổ sung) | Hiệu năng nhập 1000 dòng < 30 giây | Test 18 (opt-in) |
 
 ## 6. Kiểm thử tích hợp tự động
 
@@ -125,6 +139,11 @@ flowchart LR
 | 11 | Nhượng chỗ: chặn điều kiện sai, duyệt, cập nhật giường/hợp đồng | Chặn nhượng khi có nợ/khác giới tính/người nhận đã có chỗ; duyệt → hợp đồng cũ `terminated`, hợp đồng mới `active`, giường chuyển, 2 sự kiện lịch sử | ✅ PASS |
 | 12 | Tin nhượng chỗ công khai: đăng tin, nhận chỗ, duyệt và thông báo | Chặn hạn quá khứ; SV đăng tin; chặn tin thứ 2; SV khác thấy tin và gửi yêu cầu; chặn yêu cầu trùng/yêu cầu tin của mình; manager duyệt → SV nhận phòng A101/G1, SV cũ mất chỗ, tin đóng, thông báo cá nhân hai bên; đóng tin → yêu cầu chờ bị từ chối | ✅ PASS |
 | 13 | Dashboard Sprint 2, Sprint 3 và xuất Excel | `/stats` có chỉ số Sprint 2 + `openListings`, `pendingListingRequests`, `recentListings`; `/reports/excel` trả file `.xlsx` 6 sheet, đúng content-type | ✅ PASS |
+| 14 | Nhập Excel: phân quyền và tải file mẫu | Sinh viên gọi API import → 403; manager tải file mẫu đúng 10 cột, sheet `Hướng dẫn` | ✅ PASS |
+| 15 | Nhập Excel: tạo tài khoản, báo lỗi từng dòng, giữ MSSV số 0 đầu | 2 dòng thành công, 1 bỏ qua, 1 lỗi; MSSV `0012345` giữ nguyên; hash scrypt; `must_change_password = 1` | ✅ PASS |
+| 16 | Đăng nhập tài khoản mới, buộc đổi mật khẩu và vô hiệu hóa phiên cũ | Login → 403 `PASSWORD_CHANGE_REQUIRED`; đổi mật khẩu; token cũ 401; mật khẩu cũ 401 | ✅ PASS |
+| 17 | Nhập Excel: từ chối file sai định dạng, thiếu cột, quá số dòng, công thức, macro | Mỗi trường hợp trả 400 kèm thông điệp; không tạo tài khoản | ✅ PASS |
+| 18 | Hiệu năng: nhập 1000 sinh viên trong 30 giây (opt-in) | 1000/1000 thành công, 15,50 giây; đăng nhập thử tài khoản đầu/giữa/cuối | ✅ PASS (opt-in) |
 
 ### 6.2. Kết quả chạy thực tế
 
@@ -145,11 +164,23 @@ flowchart LR
 ✔ 11. Nhượng chỗ: chặn điều kiện sai, duyệt và cập nhật giường/hợp đồng (235.9ms)
 ✔ 12. Tin nhượng chỗ công khai: đăng tin, nhận chỗ, duyệt và thông báo (359.2ms)
 ✔ 13. Dashboard Sprint 2, Sprint 3 và xuất Excel (67.4ms)
+✔ 14. Nhập Excel: phân quyền và tải file mẫu
+✔ 15. Nhập Excel: tạo tài khoản, báo lỗi từng dòng, giữ MSSV số 0 đầu
+✔ 16. Đăng nhập tài khoản mới, bắt buộc đổi mật khẩu và vô hiệu hóa phiên cũ
+✔ 17. Nhập Excel: từ chối file sai định dạng, thiếu cột, quá số dòng, công thức, macro
 
-ℹ tests 13
-ℹ pass 13
+ℹ tests 18
+ℹ pass 17
 ℹ fail 0
-ℹ duration_ms 3594.9
+ℹ skipped 1
+```
+
+Test 18 (hiệu năng) tách riêng, chỉ chạy khi bật biến môi trường:
+
+```
+$env:RUN_IMPORT_PERF="1"; node --test server/test/import-perf.test.js
+1000 dòng: 15501 ms (15.50 giây)
+✔ 18. Hiệu năng: nhập 1000 sinh viên từ Excel trong khoảng 30 giây
 ```
 
 ### 6.3. Các trường hợp biên đã kiểm tra
@@ -190,6 +221,15 @@ flowchart LR
 | Duyệt yêu cầu khi tin đã đóng/hết hạn | 409 | ✅ |
 | Sinh viên xem thông báo cá nhân của người khác | Không hiển thị | ✅ |
 | Đóng tin khi còn yêu cầu chờ | Yêu cầu chuyển `rejected` | ✅ |
+| Nhập Excel: file không phải `.xlsx` | 400, không đọc file | ✅ |
+| Nhập Excel: thiếu cột bắt buộc | 400, nêu rõ tên cột thiếu | ✅ |
+| Nhập Excel: quá 1000 dòng hoặc quá 5 MB | 400 | ✅ |
+| Nhập Excel: ô có công thức hoặc file chứa macro | 400 | ✅ |
+| Nhập Excel: MSSV trùng trong file / đã tồn tại | Dòng lỗi ghi sheet `Lỗi`, không dừng file | ✅ |
+| Nhập Excel: MSSV bắt đầu bằng số 0 | Giữ nguyên trong tài khoản | ✅ |
+| Tài khoản mới gọi API khác trước khi đổi mật khẩu | 403 `PASSWORD_CHANGE_REQUIRED` | ✅ |
+| Đổi mật khẩu: sai hiện tại / xác nhận lệch / quá yếu | 400 | ✅ |
+| Dùng token cũ sau khi đổi mật khẩu | 401 | ✅ |
 
 ## 7. Kiểm thử giao diện thủ công (checklist)
 
@@ -249,6 +289,19 @@ flowchart LR
 | UI-40 | Nhượng chỗ (QL) | Duyệt yêu cầu nhận chỗ | Modal cảnh báo đúng, toast thành công, yêu cầu rời hàng chờ | ✅ |
 | UI-41 | Dashboard (QL) | Xem thẻ Sprint 3 + thu nhỏ ~790px | Thẻ tin mở/yêu cầu chờ đúng số, bảng tin gần đây không tràn | ✅ |
 
+### 7.4. Sprint 3 – bổ sung (nhập tài khoản & đổi mật khẩu)
+
+| # | Màn hình | Thao tác | Kỳ vọng | Kết quả |
+|---|---|---|---|---|
+| UI-42 | Sinh viên (QL) | Bấm “Tải file mẫu” | Nhận `mau_nhap_sinh_vien.xlsx`, đúng 10 cột header | ✅ |
+| UI-43 | Sinh viên (QL) | Nhập file 4 dòng | 2 thành công, 1 bỏ qua (`SV001` đã tồn tại), 1 lỗi (`bad-email`); thống kê và bảng lỗi đúng | ✅ |
+| UI-44 | Sinh viên (QL) | Xem file kết quả tự tải | Sheet `Tài khoản` 3 dòng, sheet `Lỗi` 3 dòng; MSSV `0012345` giữ số 0 đầu | ✅ |
+| UI-45 | Sinh viên (QL) | Đọc toast cảnh báo | Hiện “File này chứa mật khẩu, hãy gửi cho sinh viên rồi xóa khỏi máy…” | ✅ |
+| UI-46 | Đăng nhập | Đăng nhập tài khoản vừa cấp | Chuyển thẳng `/doi-mat-khau`; gọi `/api/students` trả 403 `PASSWORD_CHANGE_REQUIRED` | ✅ |
+| UI-47 | Đổi mật khẩu | Xác nhận sai / mật khẩu yếu | Bị chặn kèm thông báo tiếng Việt | ✅ |
+| UI-48 | Đổi mật khẩu | Đổi thành công | Quay về trang đăng nhập kèm thông báo; mật khẩu cũ bị từ chối, mật khẩu mới đăng nhập được | ✅ |
+| UI-49 | Menu TÀI KHOẢN | Mở với admin / quanly / sinh viên | Cả 3 vai trò đều thấy mục “Đổi mật khẩu” | ✅ |
+
 ## 8. Kiểm thử luồng demo end-to-end
 
 ### 8.1. Sprint 1
@@ -295,6 +348,17 @@ flowchart LR
 | 8 | Đăng nhập `sv05` → Nhượng chỗ → đăng tin | Tin mới xuất hiện, nút đăng tin bị khóa | ✅ |
 | 9 | `quanly` mở Dashboard lại | Số tin mở/yêu cầu chờ cập nhật đúng | ✅ |
 
+### 8.4. Sprint 3 – bổ sung (nhập tài khoản & đổi mật khẩu)
+
+| Bước | Thao tác | Kỳ vọng | Kết quả |
+|---|---|---|---|
+| 1 | Đăng nhập `quanly` → Sinh viên → **Tải file mẫu** | Nhận `mau_nhap_sinh_vien.xlsx`, đúng 10 cột | ✅ |
+| 2 | **Nhập từ Excel** file 4 dòng | 2 thành công, 1 bỏ qua, 1 lỗi; thống kê và bảng lỗi hiển thị đúng | ✅ |
+| 3 | Kiểm tra file kết quả | Sheet `Tài khoản` + `Lỗi`; MSSV `0012345` giữ số 0 đầu | ✅ |
+| 4 | Đăng nhập tài khoản vừa cấp | Bị chuyển tới `/doi-mat-khau`; API khác trả 403 | ✅ |
+| 5 | Đổi mật khẩu | Thành công, quay về trang đăng nhập kèm thông báo | ✅ |
+| 6 | Đăng nhập lại bằng mật khẩu mới | Vào hệ thống bình thường; mật khẩu cũ bị từ chối | ✅ |
+
 ## 9. Bug log
 
 ### 9.1. Sprint 1
@@ -323,12 +387,19 @@ flowchart LR
 | BUG-010 | Tab “Yêu cầu nhận chỗ” đếm cả yêu cầu đã xử lý khi tính badge | Minor | Chỉ đếm trạng thái `pending` cho badge | ✅ Đã sửa |
 | BUG-011 | Nút “Đăng tin nhượng chỗ” vẫn bật khi SV đang có tin mở hoặc yêu cầu trực tiếp chờ | Minor | Khóa nút và hiện tooltip nêu lý do (tin đang mở / yêu cầu trực tiếp chờ) | ✅ Đã sửa |
 
+### 9.4. Sprint 3 – bổ sung
+
+| Mã | Mô tả | Mức độ | Cách xử lý | Trạng thái |
+|---|---|---|---|---|
+| — | Không phát sinh bug Critical/Major; các lỗi biên (sai định dạng, thiếu cột, quá dòng, công thức, macro) đều bị chặn và có test tự động | — | — | ✅ |
+
 ## 10. Tiêu chí thoát (Exit criteria)
 
-- [x] 100% test tích hợp pass (13/13).
+- [x] 100% test tích hợp pass (17/17).
 - [x] Không còn bug Critical/Major mở.
-- [x] Checklist giao diện 41/41 pass.
-- [x] Luồng demo Sprint 1, Sprint 2 và Sprint 3 chạy trọn vẹn.
+- [x] Checklist giao diện 41/41 pass + 8 bước kiểm thử trình duyệt phần bổ sung.
+- [x] Test hiệu năng nhập 1000 dòng đạt 15,50 giây (mục tiêu < 30 giây).
+- [x] Luồng demo Sprint 1, Sprint 2, Sprint 3 và phần bổ sung chạy trọn vẹn.
 - [x] `npm run build` thành công, không lỗi biên dịch.
 - [x] Tài liệu kiểm thử được cập nhật cùng kết quả thực tế.
 
@@ -341,3 +412,9 @@ flowchart LR
 | Môi trường thành viên khác phiên bản Node | Yêu cầu Node >= 22.5 (có `node:sqlite`); ghi trong README |
 | Đơn giá điện/nước khác giữa các máy | Test tính theo đơn giá truyền vào, không phụ thuộc env |
 | Demo lỗi mạng/localhost | Chuẩn bị sẵn video quay luồng demo dự phòng |
+
+## 12. Báo cáo thực thi, bằng chứng & checklist hồi quy
+
+Báo cáo kết quả chạy test, mã băm tệp bằng chứng, bug report và checklist hồi quy được tổng hợp tại
+[21-test-report.md](21-test-report.md). Tài liệu này giữ vai trò **kế hoạch kiểm thử**; `docs/21` là
+**báo cáo thực thi** tương ứng.
