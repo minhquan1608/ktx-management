@@ -119,13 +119,15 @@ duyệt đơn, gia hạn, chuyển phòng, trả phòng, lưu lịch sử); tín
 
 | Hạng mục | Story point | Phụ trách |
 |---|---|---|
-| Đăng tin nhượng chỗ & gửi yêu cầu nhận chỗ | TBD | Backend + UI |
-| Quản lý duyệt, tự động cập nhật hợp đồng/giường, lưu lịch sử | TBD | Backend |
-| Kiểm soát nghiệp vụ & thông báo cho hai bên | TBD | Backend + UI |
-| Kiểm thử, báo cáo Sprint 3 | TBD | Kiểm thử |
-| **Tổng** | **TBD** | |
+| Đăng tin nhượng chỗ & gửi yêu cầu nhận chỗ | 6 | Lê Vĩnh Quốc |
+| Quản lý duyệt, tự động cập nhật hợp đồng/giường, lưu lịch sử | 5 | Trần Xuân Trọng |
+| Kiểm soát nghiệp vụ & thông báo cho hai bên | 5 | Đặng Minh Cường |
+| Kiểm thử, báo cáo Sprint 3 | 3 | Phạm Mạnh Hùng |
+| Bổ sung: nhập tài khoản từ Excel & đổi mật khẩu | 5 | Cả nhóm |
+| **Tổng** | **24** | |
 
-> Sprint 3 sẽ ước lượng chi tiết sau khi khách hàng xác nhận các câu hỏi mở trong `docs/11` và `docs/13`.
+> Kết quả thực tế: 4/4 hạng mục gốc + 1 hạng mục bổ sung, 17/17 test tích hợp, 41/41 checklist giao diện.
+> Xem [báo cáo Sprint 3](15-sprint3-report.md) và [báo cáo bổ sung Sprint 3](16-sprint3-bo-sung.md).
 
 ## 10. Phân công & đóng góp
 
