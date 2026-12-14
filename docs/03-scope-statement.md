@@ -60,12 +60,13 @@ Xây dựng một ứng dụng web quản lý ký túc xá cho Trường, phục
 - Dashboard thống kê, xuất Excel.
 - Kiểm thử và báo cáo Sprint 2.
 
-**Sprint 3 – Nhượng chỗ ở (24/11 – 07/12/2026)**
+**Sprint 3 – Nhượng chỗ ở & tạo tài khoản từ Excel (24/11 – 07/12/2026, bổ sung 08–10/12/2026)**
 - Sinh viên đăng tin nhượng chỗ.
 - Sinh viên khác tìm kiếm và gửi yêu cầu nhận chỗ.
 - Quản lý duyệt, tự động cập nhật hợp đồng/giường, lưu lịch sử.
 - Kiểm soát nghiệp vụ: chống trùng, thời hạn, điều kiện người nhận.
 - Thông báo cho hai bên và báo cáo Sprint 3.
+- Bổ sung: nhập tài khoản sinh viên từ Excel (tối đa 1000 dòng) và đổi mật khẩu, buộc đổi ở lần đăng nhập đầu.
 
 **Sprint 4 – Hoàn thiện, UAT & bàn giao (08/12 – 21/12/2026)**
 - UAT với cô quản lý KTX, sửa theo phản hồi.
@@ -141,6 +142,7 @@ Xây dựng một ứng dụng web quản lý ký túc xá cho Trường, phục
 6. Bộ kiểm thử tích hợp pass 100%.
 7. Demo chạy trọn luồng không lỗi nghiêm trọng.
 8. Slide và tài liệu báo cáo đầy đủ.
+9. Quản lý nhập được danh sách sinh viên từ Excel (tối đa 1000 dòng) và cấp tài khoản buộc đổi mật khẩu; mọi vai trò đổi được mật khẩu.
 
 ## 10. Mốc thời gian
 
@@ -152,7 +154,7 @@ Xây dựng một ứng dụng web quản lý ký túc xá cho Trường, phục
 | Kiểm thử & demo | 06–09/11/2026 | Test pass, kịch bản demo, slide |
 | Báo cáo Sprint 1 | 10/11/2026 | Demo trước lớp/khách hàng |
 | Sprint 2 | 10–23/11/2026 | Hợp đồng, phí, thông báo, dashboard |
-| Sprint 3 | 24/11–07/12/2026 | Nhượng chỗ |
+| Sprint 3 | 24/11–07/12/2026 | Nhượng chỗ + nhập tài khoản từ Excel (bổ sung) |
 | Sprint 4 & bảo vệ | 08–21/12/2026 | UAT, tài liệu, demo cuối kỳ |
 
 ## 11. Rủi ro & biện pháp

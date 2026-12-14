@@ -4,14 +4,15 @@
 |---|---|
 | Dự án | Hệ thống Quản lý Ký túc xá (QLKTX) – Nhóm 10 |
 | Hạng mục | PB-09 – Chốt quy tắc nghiệp vụ nhượng chỗ |
-| Phiên bản | v1.0 – 20/11/2026 |
+| Phiên bản | v2.0 – 01/12/2026 |
 | Người lập | Hà Văn Hùng (BA), Phạm Mạnh Hùng (PM) |
 | Trạng thái | **Tạm chốt** – chờ cô quản lý KTX xác nhận chính thức |
 | Liên quan | [Thiết kế module nhượng chỗ](12-thiet-ke-nhuong-cho.md) |
 
 > ⚠️ **Lưu ý:** các quy tắc dưới đây được nhóm xây dựng dựa trên biên bản phỏng vấn
 > ([01-bien-ban-phong-van.md](01-bien-ban-phong-van.md)) và cách vận hành phổ biến của KTX.
-> Những điểm đánh dấu ❓ là giả định cần khách hàng xác nhận trước Sprint 3.
+> Những điểm đánh dấu ❓ là giả định cần khách hàng xác nhận. Sprint 3 bổ sung quy tắc cho
+> **tin đăng công khai** và **yêu cầu nhận chỗ** ở mục 3.1.
 
 ## 1. Mục tiêu
 
@@ -51,6 +52,23 @@ nhường lại chỗ của mình cho một sinh viên khác**, làm cơ sở ch
 | **BR-T13** | Phí nhượng chỗ mặc định **0 đ**, lưu trên từng yêu cầu để sau này thay đổi không ảnh hưởng dữ liệu cũ. | Giả định ❓ |
 | **BR-T14** | Không cho nhượng nếu phòng đang ở trạng thái `maintenance`/`closed`. | Bắt buộc |
 | **BR-T15** | Sau khi nhượng, người nhượng **không còn quyền** với giường cũ; mọi hóa đơn cũ vẫn thuộc hợp đồng cũ. | Bắt buộc |
+
+### 3.1. Quy tắc tin đăng công khai & yêu cầu nhận chỗ (Sprint 3)
+
+| Mã | Quy tắc | Mức |
+|---|---|---|
+| **BR-L01** | Chỉ sinh viên đang nội trú (có giường + hợp đồng `active`) mới được đăng tin nhượng chỗ. | Bắt buộc |
+| **BR-L02** | Mỗi sinh viên chỉ có **một tin đang mở** tại một thời điểm. | Bắt buộc |
+| **BR-L03** | Tin đăng phải có **thời hạn** (`expires_at`), tối đa **90 ngày** kể từ ngày đăng. | Bắt buộc |
+| **BR-L04** | Tin quá hạn tự chuyển `expired`; yêu cầu đang chờ của tin bị từ chối; không nhận yêu cầu mới. | Bắt buộc |
+| **BR-L05** | Chủ tin hoặc quản lý được **đóng tin**; yêu cầu đang chờ tự chuyển `rejected`. | Bắt buộc |
+| **BR-L06** | Sinh viên **không được gửi yêu cầu vào tin của chính mình**. | Bắt buộc |
+| **BR-L07** | Mỗi sinh viên chỉ có **một yêu cầu đang chờ** trên mỗi tin. | Bắt buộc |
+| **BR-L08** | Người gửi yêu cầu phải thỏa toàn bộ BR-T03…T05 (hoạt động, chưa có chỗ, cùng giới tính tòa). | Bắt buộc |
+| **BR-L09** | Người nhận có thể **hủy yêu cầu** khi còn `pending`. | Nên có |
+| **BR-L10** | Khi quản lý duyệt một yêu cầu: tạo yêu cầu nhượng chỗ tương ứng, chạy luồng BR-T08…T10, **đóng tin** và **từ chối các yêu cầu còn lại**. | Bắt buộc |
+| **BR-L11** | Hệ thống gửi **thông báo cá nhân** cho người nhượng và người nhận khi yêu cầu được duyệt/từ chối. | Bắt buộc |
+| **BR-L12** | Sinh viên chỉ thấy thông báo chung và thông báo cá nhân của mình; không thấy thông báo của người khác. | Bắt buộc |
 
 ## 4. Ma trận kiểm tra khi tạo yêu cầu
 
