@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, formatGender } from '../api.js';
+import { api, downloadApiFile, formatGender, getToken } from '../api.js';
 import { useToast } from '../components/Toast.jsx';
 import {
   Badge,
@@ -9,7 +9,25 @@ import {
   LoadingBlock,
   Modal,
   PageHeader,
+  ProgressBar,
 } from '../components/ui.jsx';
+
+const EXCEL_MIME =
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+
+function downloadBase64File(base64, filename) {
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+  const blob = new Blob([bytes], { type: EXCEL_MIME });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
 
 const EMPTY_FORM = {
   mssv: '',
@@ -34,6 +52,13 @@ export default function Students() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+
+  const [importOpen, setImportOpen] = useState(false);
+  const [importFile, setImportFile] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [importProgress, setImportProgress] = useState(0);
+  const [importError, setImportError] = useState('');
+  const [importResult, setImportResult] = useState(null);
   const toast = useToast();
 
   const load = useCallback(async () => {
@@ -59,6 +84,15 @@ export default function Students() {
     const timer = window.setTimeout(load, 250);
     return () => window.clearTimeout(timer);
   }, [load]);
+
+  useEffect(() => {
+    if (!importing) return undefined;
+    setImportProgress(8);
+    const timer = window.setInterval(() => {
+      setImportProgress((current) => (current >= 90 ? current : Math.min(90, current + 4)));
+    }, 350);
+    return () => window.clearInterval(timer);
+  }, [importing]);
 
   const openCreate = () => {
     setEditing(null);
@@ -130,15 +164,114 @@ export default function Students() {
     }
   };
 
+  const handleDownloadTemplate = async () => {
+    try {
+      await downloadApiFile('/students/import/template', 'mau_nhap_sinh_vien.xlsx');
+      toast('Đã tải file mẫu nhập sinh viên.');
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
+
+  const openImport = () => {
+    setImportFile(null);
+    setImportError('');
+    setImportResult(null);
+    setImportProgress(0);
+    setImportOpen(true);
+  };
+
+  const closeImport = () => {
+    if (importing) return;
+    setImportOpen(false);
+    setImportFile(null);
+    setImportError('');
+    setImportResult(null);
+    setImportProgress(0);
+  };
+
+  const handleImportSubmit = async (event) => {
+    event.preventDefault();
+    if (!importFile) {
+      setImportError('Vui lòng chọn file Excel .xlsx cần nhập.');
+      return;
+    }
+    if (!/\.xlsx$/i.test(importFile.name)) {
+      setImportError('Chỉ chấp nhận file Excel định dạng .xlsx.');
+      return;
+    }
+    if (importFile.size > MAX_IMPORT_BYTES) {
+      setImportError('File vượt quá dung lượng cho phép (5 MB).');
+      return;
+    }
+
+    setImportError('');
+    setImportResult(null);
+    setImporting(true);
+    try {
+      const token = getToken();
+      const res = await fetch('/api/students/import', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': EXCEL_MIME,
+          'X-File-Name': encodeURIComponent(importFile.name),
+        },
+        body: importFile,
+      });
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
+      if (!res.ok) {
+        throw new Error(data.error || `Nhập file thất bại (${res.status}).`);
+      }
+
+      setImportResult(data);
+      setImportProgress(100);
+      downloadBase64File(data.resultFile, data.resultFilename);
+
+      const { summary } = data;
+      toast(
+        `Đã xử lý ${summary.total} dòng: ${summary.success} thành công, ${summary.skipped} bỏ qua, ${summary.error} lỗi.`,
+      );
+      toast(
+        'File này chứa mật khẩu, hãy gửi cho sinh viên rồi xóa khỏi máy. Hệ thống sẽ không lưu lại mật khẩu gốc.',
+        'warning',
+      );
+      await load();
+    } catch (err) {
+      setImportError(err.message);
+      setImportProgress(0);
+    } finally {
+      setImporting(false);
+    }
+  };
+
   return (
     <div>
       <PageHeader
         title="Quản lý hồ sơ sinh viên"
         subtitle="Thêm, sửa và tra cứu sinh viên theo MSSV, họ tên hoặc lớp."
         actions={
-          <button type="button" className="btn btn-primary" onClick={openCreate}>
-            + Thêm sinh viên
-          </button>
+          <>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleDownloadTemplate}
+            >
+              Tải file mẫu
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={openImport}>
+              Nhập từ Excel
+            </button>
+            <button type="button" className="btn btn-primary" onClick={openCreate}>
+              + Thêm sinh viên
+            </button>
+          </>
         }
       />
 
@@ -386,6 +519,138 @@ export default function Students() {
               <option value="inactive">Ngừng hoạt động</option>
             </select>
           </Field>
+        </form>
+      </Modal>
+
+      <Modal
+        open={importOpen}
+        title="Nhập sinh viên từ Excel"
+        onClose={closeImport}
+        width="820px"
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={closeImport}
+              disabled={importing}
+            >
+              Đóng
+            </button>
+            <button
+              type="submit"
+              form="import-form"
+              className="btn btn-primary"
+              disabled={importing || !importFile}
+            >
+              {importing ? 'Đang nhập...' : 'Nhập từ Excel'}
+            </button>
+          </>
+        }
+      >
+        <form id="import-form" onSubmit={handleImportSubmit}>
+          <p className="import-note">
+            Dùng sheet đầu tiên với các cột theo thứ tự: <code>số thứ tự</code>,{' '}
+            <code>mssv</code>, <code>họ và tên</code>, <code>giới tính</code>,{' '}
+            <code>ngày sinh</code>, <code>lớp</code>, <code>khoa</code>, <code>sđt</code>,{' '}
+            <code>email</code>, <code>địa chỉ</code>. Cột bắt buộc: mssv và họ và tên.
+            Giới tính nhận Nam/Nữ; ngày sinh nhận dd/mm/yyyy hoặc yyyy-mm-dd. Tối đa
+            1000 dòng, dung lượng 5 MB.
+          </p>
+
+          <Field
+            label="File Excel (.xlsx)"
+            required
+            hint="Chỉ nhận file .xlsx, không nhận .xls, .xlsm, công thức hoặc macro."
+          >
+            <div className="import-file">
+              <input
+                type="file"
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                onChange={(event) => {
+                  setImportFile(event.target.files?.[0] || null);
+                  setImportError('');
+                  setImportResult(null);
+                  setImportProgress(0);
+                }}
+                disabled={importing}
+              />
+            </div>
+          </Field>
+
+          {importFile ? (
+            <p className="import-note">
+              Đã chọn: <strong>{importFile.name}</strong> ·{' '}
+              {Math.max(1, Math.ceil(importFile.size / 1024))} KB
+            </p>
+          ) : null}
+
+          <ErrorBanner message={importError} />
+
+          {importing ? (
+            <div className="import-progress">
+              <ProgressBar value={importProgress} />
+              <span>Đang xử lý file... {importProgress}%</span>
+            </div>
+          ) : null}
+
+          {importResult ? (
+            <>
+              <div className="import-summary">
+                <div className="import-summary-item">
+                  <strong>{importResult.summary.total}</strong>
+                  <span>Tổng dòng</span>
+                </div>
+                <div className="import-summary-item tone-success">
+                  <strong>{importResult.summary.success}</strong>
+                  <span>Thành công</span>
+                </div>
+                <div className="import-summary-item tone-warning">
+                  <strong>{importResult.summary.skipped}</strong>
+                  <span>Bỏ qua</span>
+                </div>
+                <div className="import-summary-item tone-danger">
+                  <strong>{importResult.summary.error}</strong>
+                  <span>Lỗi</span>
+                </div>
+              </div>
+
+              <p className="import-note">
+                Thời gian xử lý: {(importResult.summary.durationMs / 1000).toFixed(1)} giây.
+                File kết quả đã được tải tự động.
+              </p>
+
+              <div className="alert alert-warning">
+                <span className="alert-text">
+                  File này chứa mật khẩu, hãy gửi cho sinh viên rồi xóa khỏi máy. Hệ
+                  thống sẽ không lưu lại mật khẩu gốc.
+                </span>
+              </div>
+
+              {importResult.errors?.length ? (
+                <div className="table-wrap import-errors">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Dòng</th>
+                        <th>MSSV</th>
+                        <th>Lý do</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {importResult.errors.map((item, index) => (
+                        <tr key={`${item.rowNumber}-${index}`}>
+                          <td className="mono">{item.rowNumber}</td>
+                          <td className="mono">{item.mssv || '—'}</td>
+                          <td>{item.reason}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : null}
+            </>
+          ) : null}
         </form>
       </Modal>
     </div>
