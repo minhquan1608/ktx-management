@@ -10,6 +10,20 @@ export function hashPassword(password) {
   return `${salt}:${hash}`;
 }
 
+/**
+ * Phiên bản bất đồng bộ của hashPassword, dùng khi nhập hàng loạt để băm
+ * song song trên threadpool của Node. Cùng thuật toán/định dạng lưu.
+ */
+export function hashPasswordAsync(password) {
+  return new Promise((resolve, reject) => {
+    const salt = crypto.randomBytes(16).toString('hex');
+    crypto.scrypt(String(password), salt, 64, (error, key) => {
+      if (error) reject(error);
+      else resolve(`${salt}:${key.toString('hex')}`);
+    });
+  });
+}
+
 export function verifyPassword(password, stored) {
   if (typeof stored !== 'string' || !stored.includes(':')) return false;
   const [salt, hash] = stored.split(':');
