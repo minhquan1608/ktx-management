@@ -1,11 +1,28 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { db } from '../db.js';
 import { authenticate, authorize } from '../middleware.js';
 import { badRequest, conflict, notFound } from '../errors.js';
 import { studentDTO } from '../serializers.js';
+import {
+  EXCEL_MIME,
+  buildTemplateWorkbook,
+  processStudentImport,
+} from '../studentImport.js';
 
 const router = Router();
 router.use(authenticate);
+
+const importBodyParser = express.raw({ type: () => true, limit: '5mb' });
+
+function uploadedFilename(req) {
+  const raw = req.headers['x-file-name'];
+  if (!raw) return '';
+  try {
+    return decodeURIComponent(String(raw));
+  } catch {
+    return String(raw);
+  }
+}
 
 const STUDENT_SELECT = `
   SELECT s.*, bd.code AS bed_code, r.id AS room_id, r.code AS room_code,
@@ -48,6 +65,35 @@ router.get('/', (req, res) => {
                ORDER BY s.mssv`;
   res.json({ students: db.prepare(sql).all(...params).map(studentDTO) });
 });
+
+router.get('/import/template', authorize('manager', 'admin'), async (_req, res, next) => {
+  try {
+    const buffer = await buildTemplateWorkbook();
+    res.setHeader('Content-Type', EXCEL_MIME);
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename="mau_nhap_sinh_vien.xlsx"',
+    );
+    res.send(buffer);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post(
+  '/import',
+  authorize('manager', 'admin'),
+  importBodyParser,
+  async (req, res, next) => {
+    try {
+      const buffer = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      const result = await processStudentImport(buffer, uploadedFilename(req));
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.get('/:id', (req, res) => {
   res.json({ student: getStudent(Number(req.params.id)) });
