@@ -103,13 +103,17 @@
 | PB-13 | Sprint 2 | Thông báo & yêu cầu sửa chữa | Should | 5 | PB-04 |
 | PB-14 | Sprint 2 | Dashboard thống kê & xuất Excel | Should | 5 | PB-11, PB-12 |
 | PB-15 | Sprint 2 | Kiểm thử, sửa lỗi Sprint 2 | Must | 3 | PB-09…PB-14 |
-| PB-16 | Sprint 3 | Đăng tin nhượng chỗ & gửi yêu cầu nhận chỗ | Must | TBD | PB-10 |
-| PB-17 | Sprint 3 | Quản lý duyệt, tự động cập nhật hợp đồng/giường, lưu lịch sử | Must | TBD | PB-16 |
-| PB-18 | Sprint 3 | Kiểm soát nghiệp vụ & thông báo cho hai bên | Must | TBD | PB-17 |
-| PB-19 | Sprint 3 | Kiểm thử, báo cáo Sprint 3 | Must | TBD | PB-16…PB-18 |
+| PB-16 | Sprint 3 | Đăng tin nhượng chỗ & gửi yêu cầu nhận chỗ | Must | 6 | PB-10 |
+| PB-17 | Sprint 3 | Quản lý duyệt, tự động cập nhật hợp đồng/giường, lưu lịch sử | Must | 5 | PB-16 |
+| PB-18 | Sprint 3 | Kiểm soát nghiệp vụ & thông báo cho hai bên | Must | 5 | PB-17 |
+| PB-19 | Sprint 3 | Kiểm thử, báo cáo Sprint 3 | Must | 3 | PB-16…PB-18 |
+| PB-23 | Sprint 3 | Nhập tài khoản sinh viên từ Excel & đổi mật khẩu (bổ sung) | Must | 5 | PB-19 |
 | PB-20 | Sprint 4 | UAT với cô quản lý KTX, sửa lỗi, rà soát bảo mật | Must | TBD | PB-19 |
 | PB-21 | Sprint 4 | Tài liệu hướng dẫn sử dụng & báo cáo dự án | Must | TBD | PB-20 |
 | PB-22 | Sprint 4 | Chuẩn bị demo và bảo vệ cuối kỳ | Must | TBD | PB-21 |
+
+> PB-23 được bổ sung vào Sprint 3 sau Sprint Planning 24/11/2026 (nhập tài khoản từ Excel và đổi mật khẩu),
+> nên số hiệu nằm sau PB-22 nhưng được xếp cùng nhóm Sprint 3.
 
 ## 5. Definition of Ready (DoR)
 
@@ -136,7 +140,41 @@ Một hạng mục được coi là Done khi:
 |---|---|---|---|
 | Sprint 1 | 8 | 34 | 27/10 – 09/11/2026 |
 | Sprint 2 | 7 | 31 | 10/11 – 23/11/2026 |
-| Sprint 3 | 4 | TBD | 24/11 – 07/12/2026 |
+| Sprint 3 | 5 | 24 | 24/11 – 07/12/2026 (+ bổ sung 08–10/12) |
 | Sprint 4 | 4 | TBD | 08/12 – 21/12/2026 |
 
-> Ghi chú: Sprint 3 và Sprint 4 sẽ được ước lượng chi tiết tại Sprint Planning tương ứng, sau khi chốt quy tắc nhượng chỗ với khách hàng.
+> Ghi chú: Sprint 3 ước lượng 19 SP tại Sprint Planning 24/11/2026, bổ sung 5 SP cho PB-23 (nhập tài khoản
+> từ Excel & đổi mật khẩu), nâng tổng lên 24 SP. Sprint 4 sẽ được ước lượng chi tiết sau khi hoàn tất UAT.
+
+## 8. Trạng thái hoàn thành theo PBI
+
+Bảng dưới đây là nguồn tổng hợp nhanh; ma trận truy vết đầy đủ (PBI → Use Case → API/UI → Test) nằm tại
+[22-traceability.md](22-traceability.md).
+
+| PBI | Sprint | Trạng thái | Bằng chứng chính |
+|---|---|---|---|
+| PB-01 | 1 | ✅ Done | `docs/01`, `docs/02`, `docs/03` |
+| PB-02 | 1 | ✅ Done | `docs/04`, `docs/05`, `docs/06`, `server/src/schema.sql` |
+| PB-03 | 1 | ✅ Done | `docs/07`, `docs/wireframes/index.html`, `Layout.jsx` |
+| PB-04 | 1 | ✅ Done | Test 1, 2; `auth.js`, `middleware.js` |
+| PB-05 | 1 | ✅ Done | Test 3; `buildings`, `rooms`, `beds` |
+| PB-06 | 1 | ✅ Done | Test 4; `students` |
+| PB-07 | 1 | ✅ Done | Test 5; `applications` + transaction |
+| PB-08 | 1 | ✅ Done | Test 1–6; `docs/08`, `docs/09`, slide Sprint 1 |
+| PB-09 | 2 | ✅ Done | `docs/11` |
+| PB-10 | 2 | ✅ Done | `docs/12` |
+| PB-11 | 2 | ✅ Done | Test 7; `contracts` |
+| PB-12 | 2 | ✅ Done | Test 8; `invoices`, `finance.js` |
+| PB-13 | 2 | ✅ Done | Test 9, 10; `notifications`, `maintenance` |
+| PB-14 | 2 | ✅ Done | Test 13; `stats`, `reports` |
+| PB-15 | 2 | ✅ Done | Test 7–13 |
+| PB-16 | 3 | ✅ Done | Test 12; `listings` |
+| PB-17 | 3 | ✅ Done | Test 11, 12; `transferService.js` |
+| PB-18 | 3 | ✅ Done | Test 11, 12; `notify.js` |
+| PB-19 | 3 | ✅ Done | Test 11–17; `docs/15` |
+| PB-23 | 3 (bổ sung) | ✅ Done | Test 14–18; `studentImport.js`, `change-password` |
+| PB-20 | 4 | 🔄 In Progress | UAT Sprint 4 |
+| PB-21 | 4 | ⏳ Not Started | `docs/23` là nền tảng |
+| PB-22 | 4 | ⏳ Not Started | Slide + video demo |
+
+**Tổng hợp:** 20/20 PBI Sprint 1–3 Done (100%); 0/3 PBI Sprint 4 hoàn thành (đang thực hiện).
