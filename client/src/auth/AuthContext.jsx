@@ -46,10 +46,20 @@ export function AuthProvider({ children }) {
       setUser(null);
       setStudent(null);
     };
+    const onPasswordChangeRequired = () => {
+      setUser((current) =>
+        current ? { ...current, mustChangePassword: true } : current,
+      );
+    };
     window.addEventListener('auth:logout', onLogout);
+    window.addEventListener('auth:password-change-required', onPasswordChangeRequired);
     return () => {
       active = false;
       window.removeEventListener('auth:logout', onLogout);
+      window.removeEventListener(
+        'auth:password-change-required',
+        onPasswordChangeRequired,
+      );
     };
   }, []);
 
