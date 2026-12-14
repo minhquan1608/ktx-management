@@ -21,7 +21,16 @@ erDiagram
     STUDENTS ||--o{ BED_TRANSFERS : "nhượng (from)"
     STUDENTS ||--o{ BED_TRANSFERS : "nhận (to)"
     USERS ||--o{ BED_TRANSFERS : "duyệt"
+    STUDENTS ||--o{ TRANSFER_LISTINGS : "đăng tin"
+    CONTRACTS ||--o{ TRANSFER_LISTINGS : "nguồn tin"
+    ROOMS ||--o{ TRANSFER_LISTINGS : "phòng nhượng"
+    BEDS ||--o| TRANSFER_LISTINGS : "giường nhượng"
+    TRANSFER_LISTINGS ||--o{ TRANSFER_REQUESTS : "nhận yêu cầu"
+    STUDENTS ||--o{ TRANSFER_REQUESTS : "gửi yêu cầu"
+    USERS ||--o{ TRANSFER_REQUESTS : "duyệt"
+    BED_TRANSFERS ||--o| TRANSFER_REQUESTS : "kết quả duyệt"
     USERS ||--o{ NOTIFICATIONS : "tạo"
+    STUDENTS ||--o{ NOTIFICATIONS : "nhận cá nhân"
     STUDENTS ||--o{ MAINTENANCE_REQUESTS : "gửi"
     ROOMS ||--o{ MAINTENANCE_REQUESTS : "liên quan"
 
@@ -164,11 +173,40 @@ erDiagram
         TEXT reviewed_at
     }
 
+    TRANSFER_LISTINGS {
+        INTEGER id PK
+        INTEGER student_id FK "Người đăng"
+        INTEGER contract_id FK "Hợp đồng nguồn"
+        INTEGER room_id FK
+        INTEGER bed_id FK
+        TEXT title "Tiêu đề tin"
+        TEXT description "Mô tả"
+        TEXT status "open/closed/expired/cancelled"
+        TEXT expires_at "Hạn đăng tin"
+        TEXT closed_at
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    TRANSFER_REQUESTS {
+        INTEGER id PK
+        INTEGER listing_id FK "Tin đăng"
+        INTEGER requester_id FK "Người nhận"
+        TEXT message "Lời nhắn"
+        TEXT status "pending/approved/rejected/cancelled"
+        TEXT review_note
+        INTEGER reviewed_by FK
+        INTEGER transfer_id FK "Yêu cầu nhượng đã tạo"
+        TEXT created_at
+        TEXT reviewed_at
+    }
+
     NOTIFICATIONS {
         INTEGER id PK
         TEXT title "Tiêu đề"
         TEXT content "Nội dung"
         TEXT audience "all/student/manager"
+        INTEGER student_id FK "Người nhận cá nhân (nullable)"
         INTEGER is_pinned "1/0"
         INTEGER created_by FK
         TEXT created_at
@@ -365,7 +403,7 @@ erDiagram
 | created_at | TEXT | NOT NULL | Thời điểm tạo |
 | reviewed_at | TEXT | | Thời điểm xử lý |
 
-### 2.11. `notifications` – Thông báo (Sprint 2)
+### 2.11. `notifications` – Thông báo (Sprint 2, mở rộng Sprint 3)
 
 | Cột | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
@@ -373,12 +411,49 @@ erDiagram
 | title | TEXT | NOT NULL | Tiêu đề |
 | content | TEXT | NOT NULL | Nội dung |
 | audience | TEXT | NOT NULL, CHECK in (all, student, manager) | Đối tượng nhận |
+| student_id | INTEGER | FK → students.id, ON DELETE CASCADE | Người nhận cá nhân; NULL = thông báo chung |
 | is_pinned | INTEGER | NOT NULL, DEFAULT 0 | 1: ghim lên đầu |
 | created_by | INTEGER | FK → users.id, ON DELETE SET NULL | Người tạo |
 | created_at | TEXT | NOT NULL | Thời điểm tạo |
 | updated_at | TEXT | | Thời điểm cập nhật |
 
-### 2.12. `maintenance_requests` – Yêu cầu sửa chữa (Sprint 2)
+### 2.12. `transfer_listings` – Tin đăng nhượng chỗ công khai (Sprint 3)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+|---|---|---|---|
+| id | INTEGER | PK | Khóa chính |
+| student_id | INTEGER | NOT NULL, FK → students.id, ON DELETE CASCADE | Sinh viên đăng tin |
+| contract_id | INTEGER | FK → contracts.id, ON DELETE SET NULL | Hợp đồng nguồn tại thời điểm đăng |
+| room_id | INTEGER | FK → rooms.id, ON DELETE SET NULL | Phòng nhượng |
+| bed_id | INTEGER | FK → beds.id, ON DELETE SET NULL | Giường nhượng |
+| title | TEXT | NOT NULL | Tiêu đề tin |
+| description | TEXT | | Mô tả thêm |
+| status | TEXT | NOT NULL, CHECK in (open, closed, expired, cancelled) | Trạng thái tin |
+| expires_at | TEXT | NOT NULL | Hạn đăng tin (tối đa 90 ngày) |
+| closed_at | TEXT | | Thời điểm đóng/hết hạn |
+| created_at | TEXT | NOT NULL | Thời điểm tạo |
+| updated_at | TEXT | | Thời điểm cập nhật |
+
+**Ràng buộc bổ sung:** `UNIQUE(student_id) WHERE status='open'` – mỗi sinh viên chỉ có một tin đang mở.
+
+### 2.13. `transfer_requests` – Yêu cầu nhận chỗ từ tin đăng (Sprint 3)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+|---|---|---|---|
+| id | INTEGER | PK | Khóa chính |
+| listing_id | INTEGER | NOT NULL, FK → transfer_listings.id, ON DELETE CASCADE | Tin đăng nhận yêu cầu |
+| requester_id | INTEGER | NOT NULL, FK → students.id, ON DELETE CASCADE | Sinh viên gửi yêu cầu |
+| message | TEXT | | Lời nhắn gửi người đăng |
+| status | TEXT | NOT NULL, CHECK in (pending, approved, rejected, cancelled) | Trạng thái yêu cầu |
+| review_note | TEXT | | Ghi chú/lý do của quản lý |
+| reviewed_by | INTEGER | FK → users.id, ON DELETE SET NULL | Người duyệt |
+| transfer_id | INTEGER | FK → bed_transfers.id, ON DELETE SET NULL | Yêu cầu nhượng được tạo khi duyệt |
+| created_at | TEXT | NOT NULL | Thời điểm gửi |
+| reviewed_at | TEXT | | Thời điểm xử lý |
+
+**Ràng buộc bổ sung:** `UNIQUE(listing_id, requester_id) WHERE status='pending'` – mỗi sinh viên chỉ có một yêu cầu chờ trên mỗi tin.
+
+### 2.14. `maintenance_requests` – Yêu cầu sửa chữa (Sprint 2)
 
 | Cột | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
@@ -417,7 +492,15 @@ erDiagram
 | `ix_transfers_to` | INDEX (to_student_id) | Yêu cầu của người nhận |
 | `ix_maintenance_st` | INDEX (student_id) | Yêu cầu của sinh viên |
 | `ix_maintenance_stt` | INDEX (status) | Lọc yêu cầu chờ xử lý |
+| `ux_listings_open_student` | UNIQUE INDEX (student_id) WHERE status='open' | Mỗi SV chỉ một tin đang mở |
+| `ix_listings_status` | INDEX (status, expires_at) | Lọc tin còn hiệu lực |
+| `ix_listings_room` | INDEX (room_id) | Tin theo phòng |
+| `ix_requests_listing` | INDEX (listing_id) | Yêu cầu theo tin |
+| `ix_requests_requester` | INDEX (requester_id) | Yêu cầu của sinh viên |
+| `ix_requests_status` | INDEX (status) | Hàng chờ duyệt |
+| `ux_requests_pending` | UNIQUE INDEX (listing_id, requester_id) WHERE status='pending' | Chống gửi trùng yêu cầu |
 | `ix_notifications_at` | INDEX (created_at) | Sắp xếp bảng tin |
+| `ix_notifications_student` | INDEX (student_id) | Thông báo cá nhân của sinh viên |
 
 ## 4. Ánh xạ trạng thái
 
@@ -451,6 +534,21 @@ stateDiagram-v2
 
 **Yêu cầu nhượng chỗ:** `pending` → `approved` / `rejected` / `cancelled`; chỉ bản ghi `pending` mới xử lý được.
 
+**Tin đăng nhượng chỗ (Sprint 3):**
+
+```mermaid
+stateDiagram-v2
+    [*] --> open : Sinh viên đăng tin
+    open --> closed : Đóng tin / duyệt yêu cầu nhận chỗ
+    open --> expired : Quá expires_at
+    open --> cancelled : Sinh viên hủy
+    closed --> [*]
+    expired --> [*]
+    cancelled --> [*]
+```
+
+**Yêu cầu nhận chỗ (Sprint 3):** `pending` → `approved` / `rejected` / `cancelled`. Duyệt một yêu cầu sẽ đóng tin, từ chối các yêu cầu `pending` còn lại và tạo `bed_transfers` tương ứng.
+
 ## 5. Ghi chú thiết kế
 
 1. Dùng SQLite cho Sprint 1 để nhóm clone và chạy ngay, không cần cài máy chủ CSDL.
@@ -460,3 +558,5 @@ stateDiagram-v2
 5. **Sprint 2:** hóa đơn và yêu cầu nhượng chỗ **lưu bản sao đơn giá/phí** tại thời điểm tạo để thay đổi cấu hình về sau không làm sai dữ liệu cũ.
 6. **Sprint 2:** `contract_events` là nguồn sự thật cho lịch sử hợp đồng; không sửa/xóa sự kiện, chỉ thêm mới.
 7. **Sprint 2:** duyệt nhượng chỗ kiểm tra lại toàn bộ điều kiện trong transaction trước khi kết thúc hợp đồng cũ và tạo hợp đồng mới.
+8. **Sprint 3:** tin đăng là lớp công khai phía trên luồng nhượng chỗ trực tiếp; khi duyệt yêu cầu nhận chỗ, hệ thống tái sử dụng `transferService` để tạo `bed_transfers` và cập nhật giường/hợp đồng trong cùng transaction.
+9. **Sprint 3:** thông báo cá nhân dùng `notifications.student_id`; sinh viên chỉ thấy thông báo chung (`all`, `student` không gắn người nhận) và thông báo gắn đúng `student_id` của mình.

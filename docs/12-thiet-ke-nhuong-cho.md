@@ -224,8 +224,107 @@ một sinh viên hoặc hai sinh viên cùng một giường.
 | Test | Nội dung |
 |---|---|
 | T11 | Chặn điều kiện sai (nợ/khác giới tính), duyệt yêu cầu → hợp đồng cũ `terminated`, hợp đồng mới `active`, giường chuyển cho người nhận, có 2 `contract_events` |
+| T12 | Đăng tin công khai, chặn tin trùng/hạn sai, gửi yêu cầu, chặn yêu cầu trùng/tin của mình, duyệt → cập nhật giường/hợp đồng, đóng tin, thông báo cá nhân |
+| T13 | Dashboard Sprint 3 có tin đang mở, yêu cầu chờ và bảng tin gần đây |
 
-## 9. Tài liệu liên quan
+## 9. Tin đăng công khai & yêu cầu nhận chỗ (Sprint 3)
+
+Sprint 3 giữ nguyên luồng nhượng chỗ trực tiếp ở trên và bổ sung **lớp công khai** phía trước:
+
+```mermaid
+erDiagram
+    STUDENTS ||--o{ TRANSFER_LISTINGS : "đăng tin"
+    CONTRACTS ||--o{ TRANSFER_LISTINGS : "nguồn tin"
+    ROOMS ||--o{ TRANSFER_LISTINGS : "phòng"
+    BEDS ||--o| TRANSFER_LISTINGS : "giường"
+    TRANSFER_LISTINGS ||--o{ TRANSFER_REQUESTS : "nhận yêu cầu"
+    STUDENTS ||--o{ TRANSFER_REQUESTS : "gửi"
+    USERS ||--o{ TRANSFER_REQUESTS : "duyệt"
+    BED_TRANSFERS ||--o| TRANSFER_REQUESTS : "kết quả"
+```
+
+### 9.1. Trạng thái
+
+```mermaid
+stateDiagram-v2
+    [*] --> open : SV đăng tin
+    open --> closed : Chủ tin đóng / duyệt yêu cầu
+    open --> expired : Quá expires_at
+    open --> cancelled : SV hủy
+    closed --> [*]
+    expired --> [*]
+    cancelled --> [*]
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending : SV gửi yêu cầu
+    pending --> approved : QL duyệt
+    pending --> rejected : QL từ chối / tin đóng / tin hết hạn
+    pending --> cancelled : SV hủy
+    approved --> [*]
+    rejected --> [*]
+    cancelled --> [*]
+```
+
+### 9.2. API
+
+| Method | Endpoint | Quyền | Mô tả |
+|---|---|---|---|
+| GET | `/listings` | Đã đăng nhập | Danh sách tin; SV thấy tin `open` còn hạn + tin của mình |
+| GET | `/listings/:id` | Đã đăng nhập | Chi tiết tin + yêu cầu |
+| POST | `/listings` | student | Đăng tin, tự chụp hợp đồng/giường hiện tại |
+| POST | `/listings/:id/close` | Chủ tin, manager, admin | Đóng tin + từ chối yêu cầu chờ |
+| GET | `/listings/requests` | Đã đăng nhập | Hàng yêu cầu theo quyền |
+| POST | `/listings/:id/requests` | student | Gửi yêu cầu nhận chỗ |
+| POST | `/listings/:id/requests/:requestId/approve` | manager, admin | Duyệt trong transaction |
+| POST | `/listings/:id/requests/:requestId/reject` | manager, admin | Từ chối kèm lý do |
+| POST | `/listings/:id/requests/:requestId/cancel` | Người gửi | Hủy yêu cầu `pending` |
+
+### 9.3. Luồng duyệt yêu cầu nhận chỗ
+
+```mermaid
+sequenceDiagram
+    participant M as Quản lý
+    participant A as API /listings
+    participant S as transferService
+    participant D as SQLite
+
+    M->>A: POST /listings/:id/requests/:requestId/approve
+    A->>D: BEGIN IMMEDIATE
+    A->>D: SELECT listing + request (status pending, listing open)
+    A->>S: assertRecipientEligible(người nhận, phòng/giường)
+    alt Không đạt
+        A-->>M: 409 + lý do
+    end
+    A->>S: insertTransfer(from, to, contract, listing)
+    A->>S: applyApproval(transfer) — kết thúc HĐ cũ, đổi giường, tạo HĐ mới
+    A->>D: UPDATE listing status='closed', closed_at=now
+    A->>D: UPDATE các request pending khác status='rejected'
+    A->>D: UPDATE request status='approved', transfer_id
+    A->>D: INSERT notifications (student_id hai bên)
+    A->>D: COMMIT
+    A-->>M: 200 { request, listing, transfer }
+```
+
+**Điểm quan trọng:** duyệt yêu cầu nhận chỗ **không viết lại** logic nhượng chỗ. API gọi
+`transferService.insertTransfer` + `applyApproval` — dùng chung với luồng trực tiếp Sprint 2 — nên
+mọi kiểm tra điều kiện, cập nhật giường/hợp đồng và ghi `contract_events` đều nhất quán.
+
+### 9.4. Thông báo cá nhân
+
+| Sự kiện | Người nhận | Nội dung |
+|---|---|---|
+| Duyệt yêu cầu | Người nhận chỗ | “Yêu cầu nhận chỗ đã được duyệt tại {phòng} · {giường}.” |
+| Duyệt yêu cầu | Người nhượng | “Yêu cầu nhận chỗ cho tin {tiêu đề} đã được duyệt.” |
+| Từ chối yêu cầu | Người nhận chỗ | “Yêu cầu nhận chỗ bị từ chối. Lý do: …” |
+| Đóng tin | Người gửi yêu cầu | “Tin nhượng chỗ đã đóng, yêu cầu của bạn bị hủy.” |
+
+Thông báo dùng cột `notifications.student_id`; khi có `student_id`, `audience` luôn là `student`.
+API `/notifications` lọc: thông báo chung (`audience IN ('all','student')` và `student_id IS NULL`)
+hoặc thông báo có `student_id` đúng của sinh viên đang đăng nhập.
+
+## 10. Tài liệu liên quan
 
 - [Quy tắc nhượng chỗ](11-quy-tac-nhuong-cho.md)
 - [ERD & từ điển dữ liệu](05-erd.md)

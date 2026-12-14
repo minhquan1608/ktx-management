@@ -3,9 +3,9 @@
 | Thông tin | Nội dung |
 |---|---|
 | Dự án | Hệ thống Quản lý Ký túc xá (QLKTX) |
-| Phiên bản | 1.0 – Sprint 1 |
+| Phiên bản | 1.1 – Sprint 2 |
 | Người lập | Phan Phạm Tuấn Anh (Kiến trúc & CSDL) |
-| Công nghệ | Node.js 24 + Express 4 + React 18 (Vite 6) + SQLite (`node:sqlite`) |
+| Công nghệ | Node.js 24 + Express 4 + React 18 (Vite 6) + SQLite (`node:sqlite`) + ExcelJS |
 
 ## 1. Kiến trúc tổng thể (3 lớp)
 
@@ -13,7 +13,8 @@
 ┌──────────────────────────────────────────────────────────────┐
 │                    TRÌNH DUYỆT (Browser)                     │
 │  React 18 + React Router 6 + Vite                            │
-│  Trang: Đăng nhập, Dashboard, Tòa nhà, Phòng, SV, Đơn, Users │
+│  Trang: Đăng nhập, Dashboard, Tòa nhà, Phòng, SV, Đơn, Users,       │
+│         Hợp đồng, Hóa đơn, Nhượng chỗ, Thông báo, Sửa chữa         │
 └───────────────────────────┬──────────────────────────────────┘
                             │ HTTP/JSON (fetch)
                             │ Authorization: Bearer <token>
@@ -44,30 +45,41 @@
 ktx-management/
 ├── package.json              # npm workspaces + script dev/seed/test/build
 ├── README.md
-├── docs/                     # tài liệu Sprint 1 (01 → 10, wireframes, slides)
+├── docs/                     # tài liệu Sprint 1 (01 → 10), Sprint 2 (11 → 14), wireframes, slides
 ├── server/
 │   ├── package.json
 │   ├── data/ktx.db           # CSDL SQLite (sinh tự động, không commit)
 │   ├── src/
 │   │   ├── index.js          # khởi động server + seed lần đầu
 │   │   ├── app.js            # khởi tạo Express, mount routes, error handler
-│   │   ├── config.js         # PORT, DB_PATH, JWT_SECRET, TOKEN_TTL
+│   │   ├── config.js         # PORT, DB_PATH, JWT_SECRET, đơn giá điện/nước, phí nhượng
 │   │   ├── db.js             # DatabaseSync + initSchema + transaction
 │   │   ├── schema.sql        # toàn bộ schema CSDL
 │   │   ├── auth.js           # hashPassword, verifyPassword, signToken, verifyToken
 │   │   ├── middleware.js     # authenticate, authorize(...roles)
 │   │   ├── errors.js         # HttpError + helper 400/401/403/404/409
 │   │   ├── serializers.js    # chuyển row snake_case → DTO camelCase
+│   │   ├── contracts.js      # createContract, logContractEvent, addMonths, today
+│   │   ├── finance.js        # calculateInvoice, currentPeriod, roundMoney
+│   │   ├── transferService.js# điều kiện + duyệt nhượng chỗ dùng chung
+│   │   ├── notify.js         # tạo thông báo chung/cá nhân
 │   │   ├── seed.js           # dữ liệu mẫu + tài khoản demo
 │   │   └── routes/
-│   │       ├── auth.js       # /api/auth
-│   │       ├── buildings.js  # /api/buildings
-│   │       ├── rooms.js      # /api/rooms
-│   │       ├── beds.js       # /api/beds
-│   │       ├── students.js   # /api/students
+│   │       ├── auth.js         # /api/auth
+│   │       ├── buildings.js    # /api/buildings
+│   │       ├── rooms.js        # /api/rooms
+│   │       ├── beds.js         # /api/beds
+│   │       ├── students.js     # /api/students
 │   │       ├── applications.js # /api/applications
-│   │       ├── users.js      # /api/users
-│   │       └── stats.js      # /api/stats
+│   │       ├── contracts.js    # /api/contracts
+│   │       ├── invoices.js     # /api/invoices
+│   │       ├── transfers.js    # /api/transfers
+│   │       ├── listings.js     # /api/listings (Sprint 3)
+│   │       ├── notifications.js# /api/notifications
+│   │       ├── maintenance.js  # /api/maintenance
+│   │       ├── reports.js      # /api/reports
+│   │       ├── users.js        # /api/users
+│   │       └── stats.js        # /api/stats
 │   └── test/integration.test.js
 └── client/
     ├── index.html
@@ -82,6 +94,7 @@ ktx-management/
         │   ├── Layout.jsx    # layout + sidebar + menu theo vai trò
         │   ├── ProtectedRoute.jsx
         │   ├── Toast.jsx
+        │   ├── icons.jsx     # bộ icon SVG dùng chung
         │   └── ui.jsx        # PageHeader, Badge, Modal, Field, StatCard...
         └── pages/
             ├── Login.jsx
@@ -90,6 +103,11 @@ ktx-management/
             ├── Rooms.jsx
             ├── Students.jsx
             ├── Applications.jsx
+            ├── Contracts.jsx      # Sprint 2
+            ├── Invoices.jsx       # Sprint 2
+            ├── Transfers.jsx      # Sprint 2 + 3 (tin đăng, yêu cầu nhận chỗ, nhượng trực tiếp)
+            ├── Notifications.jsx  # Sprint 2
+            ├── Maintenance.jsx    # Sprint 2
             ├── AvailableRooms.jsx
             ├── Profile.jsx
             └── Users.jsx
@@ -106,6 +124,7 @@ ktx-management/
 | Định tuyến | React Router 6 | Route lồng nhau + bảo vệ theo vai trò |
 | Xác thực | scrypt + HMAC-SHA256 token | Không phụ thuộc thư viện ngoài, đủ an toàn cho đồ án |
 | Kiểm thử | `node --test` + `fetch` | Tích hợp sẵn, không cần framework ngoài |
+| Xuất Excel | ExcelJS | Tạo workbook nhiều sheet, định dạng tiền tệ, không cần Office |
 
 ## 4. Luồng xác thực & phân quyền
 
@@ -154,6 +173,18 @@ sequenceDiagram
 | Xem tất cả đơn | ❌ | ✅ | ✅ |
 | Dashboard thống kê | ❌ | ✅ | ✅ |
 | Quản lý tài khoản người dùng | ❌ | ❌ | ✅ |
+| Xem hợp đồng của mình / tất cả | ✅ của mình | ✅ tất cả | ✅ tất cả |
+| Gia hạn, chuyển phòng, trả phòng | ❌ | ✅ | ✅ |
+| Xem hóa đơn của mình / tất cả | ✅ của mình | ✅ tất cả | ✅ tất cả |
+| Tạo/chốt kỳ/thu tiền hóa đơn | ❌ | ✅ | ✅ |
+| Tạo yêu cầu nhượng chỗ | ✅ (từ chính mình) | ✅ | ✅ |
+| Duyệt/từ chối nhượng chỗ | ❌ | ✅ | ✅ |
+| Hủy yêu cầu nhượng chỗ của mình | ✅ | — | — |
+| Đăng/sửa/xóa thông báo | ❌ | ✅ | ✅ |
+| Xem thông báo theo đối tượng | ✅ | ✅ | ✅ |
+| Gửi yêu cầu sửa chữa | ✅ | ❌ | ❌ |
+| Cập nhật trạng thái sửa chữa | ❌ | ✅ | ✅ |
+| Xuất Excel báo cáo | ❌ | ✅ | ✅ |
 
 ## 6. Danh sách API
 
@@ -226,9 +257,78 @@ Base URL: `http://localhost:4000/api`. Mọi endpoint (trừ `/health`, `/auth/l
 | PUT | `/users/:id` | admin | Cập nhật vai trò/hồ sơ liên kết/khóa |
 | POST | `/users/:id/reset-password` | admin | Đặt lại mật khẩu |
 | DELETE | `/users/:id` | admin | Xóa tài khoản (chặn tự xóa & admin cuối) |
-| GET | `/stats` | manager, admin | Thống kê tổng quan + 5 đơn gần nhất |
+| GET | `/stats` | manager, admin | Thống kê tổng quan + danh sách gần đây (đơn, hợp đồng, hóa đơn, sửa chữa) |
 
-### 6.8. Định dạng lỗi
+### 6.8. Hợp đồng (Sprint 2)
+
+| Method | Endpoint | Quyền | Mô tả |
+|---|---|---|---|
+| GET | `/contracts` | Đã đăng nhập | SV chỉ thấy hợp đồng của mình; lọc `status`, `q`, `expiringSoon` |
+| GET | `/contracts/:id` | Đã đăng nhập | Chi tiết + hóa đơn + lịch sử |
+| GET | `/contracts/:id/history` | Đã đăng nhập | Danh sách `contract_events` |
+| POST | `/contracts` | manager, admin | Tạo hợp đồng thủ công |
+| POST | `/contracts/:id/renew` | manager, admin | Gia hạn, cập nhật `end_date` |
+| POST | `/contracts/:id/terminate` | manager, admin | Trả phòng; chặn khi còn nợ, hỗ trợ `force: true` |
+| POST | `/contracts/:id/change-room` | manager, admin | Chuyển phòng/giường |
+
+### 6.9. Hóa đơn (Sprint 2)
+
+| Method | Endpoint | Quyền | Mô tả |
+|---|---|---|---|
+| GET | `/invoices` | Đã đăng nhập | SV chỉ thấy hóa đơn của mình; lọc `period`, `status`, `q` |
+| GET | `/invoices/summary` | Đã đăng nhập | Tổng số, chưa thu, tổng chưa thu, tổng đã thu |
+| GET | `/invoices/:id` | Đã đăng nhập | Chi tiết hóa đơn |
+| POST | `/invoices` | manager, admin | Tạo một hóa đơn cho hợp đồng |
+| POST | `/invoices/generate` | manager, admin | Chốt kỳ cho mọi hợp đồng hiệu lực, bỏ qua kỳ đã có |
+| PUT | `/invoices/:id` | manager, admin | Sửa chỉ số/tiền phòng/trạng thái |
+| DELETE | `/invoices/:id` | manager, admin | Xóa hóa đơn chưa thu |
+
+### 6.10. Nhượng chỗ (Sprint 2)
+
+| Method | Endpoint | Quyền | Mô tả |
+|---|---|---|---|
+| GET | `/transfers` | Đã đăng nhập | SV chỉ thấy yêu cầu liên quan đến mình; lọc `status` |
+| GET | `/transfers/:id` | Đã đăng nhập | Chi tiết yêu cầu |
+| POST | `/transfers` | student, manager, admin | Tạo yêu cầu (kiểm tra BR-T01…T07) |
+| POST | `/transfers/:id/approve` | manager, admin | Duyệt trong transaction |
+| POST | `/transfers/:id/reject` | manager, admin | Từ chối kèm lý do |
+| POST | `/transfers/:id/cancel` | Chủ yêu cầu | Hủy khi còn `pending` |
+
+### 6.11. Tin đăng nhượng chỗ công khai (Sprint 3)
+
+| Method | Endpoint | Quyền | Mô tả |
+|---|---|---|---|
+| GET | `/listings` | Đã đăng nhập | SV thấy tin `open` còn hạn + tin của mình; lọc `q`, `buildingId`, `mine`; manager lọc `status` |
+| GET | `/listings/:id` | Đã đăng nhập | Chi tiết tin kèm yêu cầu (chủ tin/manager thấy đầy đủ) |
+| POST | `/listings` | student | Đăng tin; cần hợp đồng hiệu lực, không nợ, mỗi SV một tin mở, hạn ≤ 90 ngày |
+| POST | `/listings/:id/close` | Chủ tin, manager, admin | Đóng tin, từ chối các yêu cầu đang chờ |
+| GET | `/listings/requests` | Đã đăng nhập | Manager thấy toàn bộ; SV thấy yêu cầu mình gửi hoặc gửi tới tin của mình |
+| POST | `/listings/:id/requests` | student | Gửi yêu cầu nhận chỗ; chặn tin của mình, trùng yêu cầu, không đủ điều kiện |
+| POST | `/listings/:id/requests/:requestId/approve` | manager, admin | Duyệt: tạo nhượng chỗ, cập nhật giường/hợp đồng, đóng tin, từ chối yêu cầu còn lại |
+| POST | `/listings/:id/requests/:requestId/reject` | manager, admin | Từ chối kèm lý do |
+| POST | `/listings/:id/requests/:requestId/cancel` | Người gửi | Hủy yêu cầu khi còn `pending` |
+
+### 6.12. Thông báo & sửa chữa (Sprint 2, mở rộng Sprint 3)
+
+| Method | Endpoint | Quyền | Mô tả |
+|---|---|---|---|
+| GET | `/notifications` | Đã đăng nhập | Lọc theo `audience` và quyền; tìm kiếm `q` |
+| GET | `/notifications/:id` | Đã đăng nhập | Chi tiết |
+| POST | `/notifications` | manager, admin | Đăng thông báo |
+| PUT | `/notifications/:id` | manager, admin | Cập nhật/ghim |
+| DELETE | `/notifications/:id` | manager, admin | Xóa |
+| GET | `/maintenance` | Đã đăng nhập | SV chỉ thấy yêu cầu của mình; lọc `status`, `q` |
+| GET | `/maintenance/:id` | Đã đăng nhập | Chi tiết |
+| POST | `/maintenance` | student | Gửi yêu cầu sửa chữa |
+| PUT | `/maintenance/:id` | manager, admin | Cập nhật trạng thái + phản hồi |
+
+### 6.13. Báo cáo (Sprint 2)
+
+| Method | Endpoint | Quyền | Mô tả |
+|---|---|---|---|
+| GET | `/reports/excel` | manager, admin | Xuất workbook 6 sheet: Tổng quan, Hợp đồng, Hóa đơn, Sinh viên nội trú, Công nợ, Sửa chữa |
+
+### 6.14. Định dạng lỗi
 
 ```json
 { "error": "Thông điệp tiếng Việt", "details": null }
@@ -322,10 +422,25 @@ npm run build
 | `JWT_SECRET` | `ktx-dev-secret-change-me` | Khóa ký token |
 | `TOKEN_TTL_SECONDS` | 43200 | Thời hạn token (12 giờ) |
 | `CLIENT_ORIGIN` | `http://localhost:5173` | Origin cho CORS |
+| `ELECTRICITY_PRICE` | 3500 | Đơn giá điện (đ/kWh) |
+| `WATER_PRICE` | 15000 | Đơn giá nước (đ/m³) |
+| `TRANSFER_FEE` | 0 | Phí nhượng chỗ (đ/lần) |
 
-## 10. Hướng mở rộng (Sprint 2+)
+## 10. Nghiệp vụ nhiều bước (Sprint 2–3)
 
-- Thêm bảng đã thiết kế sẵn: `contracts`, `invoices`, `notifications`, `maintenance_requests`.
+Các luồng dưới đây chạy trong transaction `BEGIN IMMEDIATE` để tránh dữ liệu nửa vời:
+
+| Luồng | Bước chính | Tài liệu |
+|---|---|---|
+| Duyệt đơn đăng ký | gán giường → đổi `students.bed_id` → tạo hợp đồng → ghi `contract_events` | mục 7 |
+| Duyệt nhượng chỗ | kết thúc hợp đồng cũ → giải phóng giường → gán giường mới → tạo hợp đồng mới → ghi 2 sự kiện | [12-thiet-ke-nhuong-cho](12-thiet-ke-nhuong-cho.md) |
+| Duyệt yêu cầu nhận chỗ (Sprint 3) | kiểm tra điều kiện → tạo `bed_transfers` → chạy luồng duyệt nhượng chỗ → đóng tin → từ chối yêu cầu còn lại → thông báo hai bên | [12-thiet-ke-nhuong-cho](12-thiet-ke-nhuong-cho.md) |
+| Chốt kỳ hóa đơn | lặp hợp đồng hiệu lực → bỏ qua kỳ đã có → tính tiền → chèn hóa đơn | [13-quy-tac-tinh-phi](13-quy-tac-tinh-phi.md) |
+| Trả phòng | kiểm tra nợ → kết thúc hợp đồng → giải phóng giường → ghi sự kiện | [13-quy-tac-tinh-phi](13-quy-tac-tinh-phi.md) |
+
+## 11. Hướng mở rộng (Sprint 4+)
+
+- Gửi thông báo qua email/Zalo và đẩy thông báo thời gian thực (Sprint 3 đã có thông báo cá nhân trong ứng dụng).
 - Chuyển sang PostgreSQL/MySQL bằng cách thay lớp `db.js`, giữ nguyên schema logic.
-- Thêm refresh token, ghi log thao tác (audit log).
-- Xuất Excel/PDF báo cáo, gửi thông báo qua email.
+- Thêm refresh token, ghi log thao tác (audit log) cho mọi bảng.
+- Xuất PDF, phân quyền theo tòa nhà, cổng thanh toán trực tuyến.
