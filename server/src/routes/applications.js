@@ -1,9 +1,9 @@
-// Module đăng ký ở
 import { Router } from 'express';
 import { db, transaction } from '../db.js';
 import { authenticate, authorize } from '../middleware.js';
 import { badRequest, conflict, forbidden, notFound } from '../errors.js';
 import { applicationDTO } from '../serializers.js';
+import { addMonths, createContract, today } from '../contracts.js';
 
 const router = Router();
 router.use(authenticate);
@@ -145,6 +145,24 @@ router.post('/:id/approve', authorize('manager', 'admin'), (req, res) => {
            reviewed_at = datetime('now'), review_note = ?
        WHERE id = ?`,
     ).run(bed.id, req.userRow.id, reviewNote || null, id);
+
+    // Tự động tạo hợp đồng nội trú khi đơn được duyệt (Sprint 2).
+    const existingContract = db
+      .prepare("SELECT id FROM contracts WHERE student_id = ? AND status = 'active'")
+      .get(student.id);
+    if (!existingContract) {
+      const startDate = today();
+      createContract({
+        studentId: student.id,
+        roomId: bed.room_id,
+        bedId: bed.id,
+        startDate,
+        endDate: addMonths(startDate, 12),
+        note: 'Hợp đồng tạo tự động khi duyệt đơn đăng ký.',
+        createdBy: req.userRow.id,
+        eventNote: 'Tạo hợp đồng từ đơn đăng ký đã duyệt.',
+      });
+    }
 
     return id;
   });
