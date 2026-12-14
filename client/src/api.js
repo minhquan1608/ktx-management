@@ -32,7 +32,14 @@ export async function api(path, { method = 'GET', body } = {}) {
       setToken(null);
       window.dispatchEvent(new Event('auth:logout'));
     }
-    throw new Error(data.error || `Yêu cầu thất bại (${res.status}).`);
+    if (res.status === 403 && data.details?.code === 'PASSWORD_CHANGE_REQUIRED') {
+      window.dispatchEvent(new Event('auth:password-change-required'));
+    }
+    const error = new Error(data.error || `Yêu cầu thất bại (${res.status}).`);
+    error.status = res.status;
+    error.code = data.details?.code;
+    error.details = data.details;
+    throw error;
   }
   return data;
 }
@@ -85,4 +92,103 @@ export function formatApplicationStatus(value) {
 
 export function formatRole(value) {
   return { student: 'Sinh viên', manager: 'Quản lý KTX', admin: 'Quản trị viên' }[value] || value;
+}
+
+export function formatDateOnly(value) {
+  if (!value) return '—';
+  const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+}
+
+export function formatContractStatus(value) {
+  return (
+    { active: 'Hiệu lực', expired: 'Hết hạn', terminated: 'Đã kết thúc' }[value] || value
+  );
+}
+
+export function formatInvoiceStatus(value) {
+  return { unpaid: 'Chưa thanh toán', paid: 'Đã thanh toán' }[value] || value;
+}
+
+export function formatMaintenanceStatus(value) {
+  return (
+    { pending: 'Chờ xử lý', in_progress: 'Đang xử lý', done: 'Hoàn thành' }[value] || value
+  );
+}
+
+export function formatTransferStatus(value) {
+  return (
+    {
+      pending: 'Chờ duyệt',
+      approved: 'Đã duyệt',
+      rejected: 'Từ chối',
+      cancelled: 'Đã hủy',
+    }[value] || value
+  );
+}
+
+export function formatListingStatus(value) {
+  return (
+    {
+      open: 'Đang mở',
+      closed: 'Đã đóng',
+      expired: 'Hết hạn',
+      cancelled: 'Đã hủy',
+    }[value] || value
+  );
+}
+
+export function formatAudience(value) {
+  return { all: 'Tất cả', student: 'Sinh viên', manager: 'Quản lý' }[value] || value;
+}
+
+export function formatPeriod(value) {
+  if (!value) return '—';
+  const [year, month] = String(value).split('-');
+  if (!year || !month) return String(value);
+  return `Tháng ${Number(month)}/${year}`;
+}
+
+export function formatContractEvent(value) {
+  return (
+    {
+      created: 'Tạo hợp đồng',
+      renewed: 'Gia hạn',
+      room_changed: 'Chuyển phòng',
+      terminated: 'Trả phòng',
+      transferred_out: 'Nhượng chỗ đi',
+      transferred_in: 'Nhận nhượng chỗ',
+    }[value] || value
+  );
+}
+
+export async function downloadApiFile(path, filename) {
+  const token = getToken();
+  const res = await fetch(`/api${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    let message = `Tải tệp thất bại (${res.status}).`;
+    try {
+      const data = await res.json();
+      if (data.error) message = data.error;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(message);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
