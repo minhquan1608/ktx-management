@@ -1,0 +1,22 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ktx-management:local
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      DB_PATH: /data/ktx.db
+      JWT_SECRET: ${JWT_SECRET:-ktx-dev-secret-change-me}
+      TOKEN_TTL_SECONDS: ${TOKEN_TTL_SECONDS:-43200}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:4000}
+      ELECTRICITY_PRICE: ${ELECTRICITY_PRICE:-3500}
+      WATER_PRICE: ${WATER_PRICE:-15000}
+    volumes:
+      - ktx-data:/data
+    restart: unless-stopped
+
+volumes:
+  ktx-data:
