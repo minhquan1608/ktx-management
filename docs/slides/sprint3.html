@@ -95,17 +95,17 @@
     <div class="brandline">
       <div class="logo">HUST</div>
       <div>
-        <div class="kicker">Sprint 3 Review · 08/12/2026</div>
+        <div class="kicker">Sprint 3 Review · 13/12/2026</div>
         <div style="font-size:13.5px;color:var(--muted)">Nhóm 10 · IT3180 · Trường Đại học Bách khoa Hà Nội</div>
       </div>
     </div>
     <h1>Hệ thống Quản lý<br>Ký túc xá</h1>
-    <p class="sub">Tin đăng nhượng chỗ công khai · Yêu cầu nhận chỗ · Duyệt tự động · Thông báo hai chiều</p>
+    <p class="sub">Tin đăng nhượng chỗ công khai · Yêu cầu nhận chỗ · Duyệt tự động · Thông báo hai chiều · Nhập tài khoản từ Excel</p>
     <div class="meta">
-      <div>Sprint<b>3 · 24/11 – 07/12/2026</b></div>
-      <div>Phạm vi<b>4 hạng mục · 19 story point</b></div>
-      <div>Kiểm thử<b>13/13 test pass</b></div>
-      <div>Tài liệu<b>docs/11 → docs/15</b></div>
+      <div>Sprint<b>3 · 24/11 – 10/12/2026</b></div>
+      <div>Phạm vi<b>5 hạng mục · 24 story point</b></div>
+      <div>Kiểm thử<b>17/17 test pass</b></div>
+      <div>Tài liệu<b>docs/11 → docs/16</b></div>
     </div>
   </section>
 
@@ -146,7 +146,7 @@
   <!-- 3 -->
   <section class="slide">
     <div class="kicker">02 · Mục tiêu &amp; phạm vi</div>
-    <h2>Sprint 3 hoàn thành 4 hạng mục</h2>
+    <h2>Sprint 3 hoàn thành 5 hạng mục</h2>
     <div class="cols">
       <div class="card">
         <h3>PB-16 · Tin đăng &amp; yêu cầu nhận chỗ <span class="pill b">6 SP</span></h3>
@@ -176,10 +176,18 @@
       <div class="card red">
         <h3>PB-19 · Kiểm thử &amp; báo cáo <span class="pill r">3 SP</span></h3>
         <ul>
-          <li>13 test tích hợp, 41 mục checklist giao diện.</li>
+          <li>17 test tích hợp, 41 mục checklist giao diện.</li>
           <li>Báo cáo Sprint 3 + bộ slide review.</li>
         </ul>
       </div>
+    </div>
+    <div class="card yellow" style="margin-top:14px">
+      <h3>3.5 · Bổ sung: nhập tài khoản từ Excel &amp; đổi mật khẩu <span class="pill y">5 SP · Cả nhóm</span></h3>
+      <ul>
+        <li>Tải file mẫu, nhập tối đa 1000 dòng/5 MB, kiểm tra từng dòng, tự tải file kết quả.</li>
+        <li>Cấp tài khoản hàng loạt (username = MSSV), mật khẩu ngẫu nhiên, buộc đổi ở lần đăng nhập đầu.</li>
+        <li>Đổi mật khẩu cho mọi vai trò, tăng `token_version` để vô hiệu hóa phiên cũ.</li>
+      </ul>
     </div>
   </section>
 
@@ -188,9 +196,9 @@
     <div class="kicker">03 · Kết quả</div>
     <h2>Chỉ số Sprint 3</h2>
     <div class="statgrid">
-      <div class="stat"><div class="n">4/4</div><div class="l">Hạng mục hoàn thành</div></div>
-      <div class="stat"><div class="n">19/19</div><div class="l">Story point</div></div>
-      <div class="stat"><div class="n">13/13</div><div class="l">Test tích hợp pass</div></div>
+      <div class="stat"><div class="n">5/5</div><div class="l">Hạng mục hoàn thành</div></div>
+      <div class="stat"><div class="n">24/24</div><div class="l">Story point</div></div>
+      <div class="stat"><div class="n">17/17</div><div class="l">Test tích hợp pass</div></div>
       <div class="stat"><div class="n">41/41</div><div class="l">Checklist giao diện</div></div>
     </div>
     <div class="cols" style="margin-top:16px">
@@ -198,16 +206,16 @@
         <h3>Đã hoàn thành</h3>
         <ul>
           <li>2 bảng mới: `transfer_listings`, `transfer_requests`.</li>
-          <li>9 endpoint `/api/listings…` + thông báo cá nhân.</li>
-          <li>Dashboard Sprint 3 và 3 tab giao diện nhượng chỗ.</li>
+          <li>9 endpoint `/api/listings…` + thông báo cá nhân + 3 endpoint nhập Excel/đổi mật khẩu.</li>
+          <li>Dashboard Sprint 3, 3 tab nhượng chỗ và 2 cột mới trên `users`.</li>
         </ul>
       </div>
       <div class="card">
         <h3>Chất lượng</h3>
         <ul>
           <li>0 bug Critical/Major còn mở.</li>
-          <li>Build frontend thành công (320,40 kB JS).</li>
-          <li>Kiểm thử thủ công trên Chrome với 3 vai trò.</li>
+          <li>Build frontend thành công (330,06 kB JS).</li>
+          <li>Nhập 1000 dòng trong 15,50 giây; kiểm thử thủ công trên Chrome với 3 vai trò.</li>
         </ul>
       </div>
     </div>
@@ -216,7 +224,7 @@
   <!-- 5 -->
   <section class="slide">
     <div class="kicker">04 · Thiết kế dữ liệu</div>
-    <h2>Hai bảng mới, một cột mở rộng</h2>
+    <h2>Hai bảng mới, ba cột mở rộng</h2>
     <div class="cols">
       <div class="card">
         <h3>`transfer_listings`</h3>
@@ -238,9 +246,9 @@
       </div>
     </div>
     <div class="card yellow" style="margin-top:14px">
-      <h3>`notifications.student_id`</h3>
+      <h3>`notifications.student_id` · `users.must_change_password` · `users.token_version`</h3>
       <p>Thông báo cá nhân: `NULL` = thông báo chung; có giá trị = chỉ sinh viên đó thấy. API lọc ở tầng server,
-      không phụ thuộc giao diện.</p>
+      không phụ thuộc giao diện. Cờ buộc đổi mật khẩu và `token_version` bảo vệ tài khoản cấp hàng loạt.</p>
     </div>
   </section>
 
@@ -406,9 +414,9 @@
     <div class="kicker">11 · Kiểm thử &amp; bài học</div>
     <h2>Kết quả kiểm thử</h2>
     <div class="statgrid">
-      <div class="stat"><div class="n">13</div><div class="l">Test tích hợp</div></div>
+      <div class="stat"><div class="n">17</div><div class="l">Test tích hợp</div></div>
       <div class="stat"><div class="n">41</div><div class="l">Checklist giao diện</div></div>
-      <div class="stat"><div class="n">3</div><div class="l">Bug đã sửa</div></div>
+      <div class="stat"><div class="n">15,5 s</div><div class="l">Nhập 1000 dòng</div></div>
       <div class="stat"><div class="n">0</div><div class="l">Bug Critical/Major mở</div></div>
     </div>
     <div class="cols" style="margin-top:16px">
@@ -423,6 +431,11 @@
         phải lọc ở server.</p>
       </div>
     </div>
+    <div class="card yellow" style="margin-top:16px">
+      <h3>Bài học 3 · phần bổ sung</h3>
+      <p>Nhập Excel phải chạy từng dòng trong transaction riêng để một dòng lỗi không hỏng cả file; mật khẩu
+      ban đầu chỉ trả một lần qua file kết quả, server chỉ lưu hash scrypt và buộc đổi ở lần đăng nhập đầu.</p>
+    </div>
   </section>
 
   <!-- 13 -->
@@ -430,9 +443,9 @@
     <div class="kicker">12 · Kết luận</div>
     <h1>Q&amp;A</h1>
     <p class="sub">Sprint 3 khép kín bài toán nhượng chỗ: đăng tin công khai → tìm chỗ → gửi yêu cầu →
-    quản lý duyệt → tự cập nhật hợp đồng/giường → thông báo hai bên.</p>
+    quản lý duyệt → tự cập nhật hợp đồng/giường → thông báo hai bên; kèm nhập tài khoản từ Excel và đổi mật khẩu.</p>
     <div class="meta">
-      <div>Tài liệu<b>docs/11 → docs/15</b></div>
+      <div>Tài liệu<b>docs/11 → docs/16</b></div>
       <div>Slide PPTX<b>docs/slides/Sprint 3 Review …pptx</b></div>
       <div>Mã nguồn<b>ktx-management/</b></div>
       <div>Chạy demo<b>npm run seed &amp;&amp; npm run dev</b></div>
