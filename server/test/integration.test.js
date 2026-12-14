@@ -642,7 +642,152 @@ test('11. Nhượng chỗ: chặn điều kiện sai, duyệt và cập nhật g
   assert.equal(rejected.data.transfer.status, 'rejected');
 });
 
-test('12. Dashboard Sprint 2 và xuất Excel', async () => {
+test('12. Tin nhượng chỗ công khai: đăng tin, nhận chỗ, duyệt và thông báo', async () => {
+  const sv05Token = await login('sv05', 'SinhVien@123');
+  const sv02Token = await login('sv02', 'SinhVien@123');
+  const sv04Token = await login('sv04', 'SinhVien@123');
+  const future = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+  // Không cho tạo tin với thời hạn trong quá khứ
+  const badExpiry = await req('/listings', {
+    method: 'POST',
+    token: sv05Token,
+    body: { expiresAt: '2020-01-01' },
+  });
+  assert.equal(badExpiry.status, 400);
+
+  // SV005 đăng tin nhượng chỗ tại A101
+  const created = await req('/listings', {
+    method: 'POST',
+    token: sv05Token,
+    body: {
+      title: 'Nhượng chỗ test A101',
+      description: 'Tin kiểm thử Sprint 3.',
+      expiresAt: future,
+    },
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.data.listing.status, 'open');
+  assert.equal(created.data.listing.roomCode, 'A101');
+  const listingId = created.data.listing.id;
+
+  // Mỗi sinh viên chỉ có một tin đang mở
+  const duplicateListing = await req('/listings', {
+    method: 'POST',
+    token: sv05Token,
+    body: {},
+  });
+  assert.equal(duplicateListing.status, 409);
+
+  // SV001 thấy tin trên chợ và gửi yêu cầu nhận chỗ
+  const marketplace = await req('/listings', { token: studentToken });
+  assert.ok(marketplace.data.listings.some((item) => item.id === listingId));
+
+  const request = await req(`/listings/${listingId}/requests`, {
+    method: 'POST',
+    token: studentToken,
+    body: { message: 'Em muốn nhận chỗ tại A101.' },
+  });
+  assert.equal(request.status, 201);
+  assert.equal(request.data.request.status, 'pending');
+
+  const duplicateRequest = await req(`/listings/${listingId}/requests`, {
+    method: 'POST',
+    token: studentToken,
+    body: {},
+  });
+  assert.equal(duplicateRequest.status, 409);
+
+  const ownRequest = await req(`/listings/${listingId}/requests`, {
+    method: 'POST',
+    token: sv05Token,
+    body: {},
+  });
+  assert.equal(ownRequest.status, 400);
+
+  // Chủ tin xem được yêu cầu gửi tới tin của mình
+  const detail = await req(`/listings/${listingId}`, { token: sv05Token });
+  assert.equal(detail.status, 200);
+  assert.ok(detail.data.requests.some((item) => item.id === request.data.request.id));
+
+  // Quản lý thấy yêu cầu trong hàng chờ
+  const pendingRequests = await req('/listings/requests?status=pending', { token: managerToken });
+  assert.ok(pendingRequests.data.requests.some((item) => item.id === request.data.request.id));
+
+  // Sinh viên không được duyệt
+  const forbiddenApprove = await req(
+    `/listings/${listingId}/requests/${request.data.request.id}/approve`,
+    { method: 'POST', token: sv05Token, body: {} },
+  );
+  assert.equal(forbiddenApprove.status, 403);
+
+  // Quản lý duyệt: tự động chuyển giường, tạo hợp đồng, đóng tin
+  const approved = await req(
+    `/listings/${listingId}/requests/${request.data.request.id}/approve`,
+    {
+      method: 'POST',
+      token: managerToken,
+      body: { reviewNote: 'Đã kiểm tra điều kiện.' },
+    },
+  );
+  assert.equal(approved.status, 200);
+  assert.equal(approved.data.request.status, 'approved');
+  assert.equal(approved.data.listing.status, 'closed');
+  assert.equal(approved.data.transfer.status, 'approved');
+
+  const sv01Me = await req('/auth/me', { token: studentToken });
+  assert.equal(sv01Me.data.student.roomCode, 'A101');
+  assert.equal(sv01Me.data.student.bedCode, 'G1');
+  const sv05Me = await req('/auth/me', { token: sv05Token });
+  assert.equal(sv05Me.data.student.roomCode, null);
+
+  // Thông báo cá nhân cho hai bên
+  const sv01Notifications = await req('/notifications', { token: studentToken });
+  assert.ok(
+    sv01Notifications.data.notifications.some(
+      (item) => item.studentId === sv01Me.data.student.id && /nhận chỗ/i.test(item.title),
+    ),
+  );
+  const sv05Notifications = await req('/notifications', { token: sv05Token });
+  assert.ok(
+    sv05Notifications.data.notifications.some(
+      (item) => item.studentId === sv05Me.data.student.id && /duyệt/i.test(item.title),
+    ),
+  );
+  assert.ok(
+    !sv01Notifications.data.notifications.some(
+      (item) => item.studentId === sv05Me.data.student.id,
+    ),
+    'Sinh viên không được thấy thông báo cá nhân của người khác',
+  );
+
+  // Chủ tin đóng tin còn mở (tin seed của SV002) -> yêu cầu chờ bị từ chối
+  const sv02Listings = await req('/listings?mine=true', { token: sv02Token });
+  const seedListing = sv02Listings.data.listings.find((item) => item.status === 'open');
+  assert.ok(seedListing, 'Có tin đang mở từ seed của SV002');
+  const closed = await req(`/listings/${seedListing.id}/close`, {
+    method: 'POST',
+    token: sv02Token,
+  });
+  assert.equal(closed.status, 200);
+  assert.equal(closed.data.listing.status, 'closed');
+
+  const sv04Requests = await req('/listings/requests', { token: sv04Token });
+  assert.ok(
+    sv04Requests.data.requests.every(
+      (item) => item.listingId !== seedListing.id || item.status === 'rejected',
+    ),
+  );
+
+  // Dashboard Sprint 3
+  const stats = await req('/stats', { token: managerToken });
+  assert.equal(stats.status, 200);
+  assert.ok('openListings' in stats.data.stats);
+  assert.ok('pendingListingRequests' in stats.data.stats);
+  assert.ok(Array.isArray(stats.data.recentListings));
+});
+
+test('13. Dashboard Sprint 2, Sprint 3 và xuất Excel', async () => {
   const stats = await req('/stats', { token: managerToken });
   assert.equal(stats.status, 200);
   assert.ok(stats.data.stats.activeContracts >= 1);
@@ -664,4 +809,3 @@ test('12. Dashboard Sprint 2 và xuất Excel', async () => {
   const forbidden = await req('/reports/excel', { token: studentToken });
   assert.equal(forbidden.status, 403);
 });
-
