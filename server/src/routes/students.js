@@ -191,4 +191,5 @@ router.delete('/:id', authorize('manager', 'admin'), (req, res) => {
   res.json({ deleted: true });
 });
 
+
 export default router;
