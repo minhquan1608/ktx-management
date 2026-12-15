@@ -4,7 +4,7 @@
 > ✅ Sprint 1: Nền tảng & luồng đăng ký ở cơ bản (27/10 – 09/11/2026)
 > ✅ Sprint 2: Hợp đồng, phí & hoàn thiện nghiệp vụ (10/11 – 23/11/2026)
 > ✅ Sprint 3: Tin đăng nhượng chỗ công khai, thông báo hai chiều & tạo tài khoản từ Excel (24/11 – 10/12/2026)
-> ⏳ Sprint 4: UAT, tài liệu & bàn giao (08/12 – 21/12/2026)
+> ⏳ Bàn giao: UAT, tài liệu & demo (08/12 – 21/12/2026)
 
 Ứng dụng web quản lý ký túc xá phục vụ 3 vai trò **Sinh viên – Quản lý KTX – Admin**: quản lý tòa nhà/phòng/giường, hồ sơ sinh viên nội trú, luồng đăng ký ở – duyệt – gán giường, vòng đời hợp đồng, hóa đơn tiền phòng/điện/nước, nhượng chỗ trực tiếp, tin đăng nhượng chỗ công khai, thông báo, yêu cầu sửa chữa, nhập tài khoản từ Excel, đổi mật khẩu và báo cáo Excel.
 
@@ -194,14 +194,16 @@ ktx-management/
 | 15 | [Báo cáo Sprint 3](docs/15-sprint3-report.md) | Kết quả, chỉ số, bài học, hướng phát triển |
 | 16 | [Báo cáo bổ sung Sprint 3](docs/16-sprint3-bo-sung.md) | Nhập tài khoản từ Excel, đổi mật khẩu, kiểm thử và quyết định kỹ thuật |
 | 17 | [Product Vision](docs/17-product-vision.md) | Tuyên bố tầm nhìn, elevator pitch, mục tiêu SMART, 15 kịch bản tầm nhìn |
-| 18 | [Sprint Backlog](docs/18-sprint-backlog.md) | WBS, người phụ trách, story point, trạng thái 4 sprint, burn-up |
+| 18 | [Sprint Backlog](docs/18-sprint-backlog.md) | WBS, người phụ trách, story point, trạng thái 3 sprint, burn-up |
 | 19 | [UML Diagrams](docs/19-uml-diagrams.md) | 6 loại biểu đồ: Use Case, Activity, Class, Sequence, Component, Deployment |
 | 20 | [Design Patterns](docs/20-design-patterns.md) | Mẫu thiết kế thực tế trong code + nợ kỹ thuật |
 | 21 | [Báo cáo kiểm thử & bằng chứng](docs/21-test-report.md) | Kết quả chạy test, bug report, SHA-256 bằng chứng, checklist hồi quy |
 | 22 | [Ma trận truy vết](docs/22-traceability.md) | PBI → Use Case → API/UI → Test, bao phủ 75 endpoint |
 | 23 | [Deployment Guide](docs/23-deployment.md) | Cài đặt local, build production, Docker, CI, sao lưu – phục hồi |
 | 24 | [Tổng hợp nhiệm vụ kỹ thuật](docs/24-engineering-summary.md) | Thống kê định lượng, phân công, đóng góp nhóm |
-| — | [Slide Sprint 1](docs/slides/sprint1.html) · [Slide Sprint 2](docs/slides/sprint2.html) · [Slide Sprint 3](docs/slides/sprint3.html) | Bộ slide HTML, điều hướng bằng ← → |
+| 25 | [Kịch bản thuyết trình BTL](docs/25-script-bao-cao-btl.md) | Phân vai, lời thoại theo 18 slide, Q&A dự phòng |
+| 26 | [Tổng quan hệ thống](docs/26-tong-quan-he-thong.md) | **Một file duy nhất**: bài toán, kiến trúc, dữ liệu, nghiệp vụ, bảo mật, API, kiểm thử, triển khai, kết quả |
+| — | [Slide Sprint 1](docs/slides/Sprint%201%20Review%20-%20H%E1%BB%87%20th%E1%BB%91ng%20Qu%E1%BA%A3n%20l%C3%BD%20K%C3%BD%20t%C3%BAc%20x%C3%A1.pptx) · [Slide Sprint 2](docs/slides/Sprint%202%20Review%20-%20He%20thong%20Quan%20ly%20Ky%20tuc%20xa.pptx) · [Slide Sprint 3](docs/slides/Sprint%203%20Review%20-%20He%20thong%20Quan%20ly%20Ky%20tuc%20xa.pptx) | Bộ slide HTML, điều hướng bằng ← → |
 
 > Mở file HTML trực tiếp bằng trình duyệt (không cần server).
 
