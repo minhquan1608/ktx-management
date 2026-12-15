@@ -11,6 +11,11 @@ const NAV_ITEMS = [
   { section: 'Dành cho sinh viên', roles: ['student'] },
   { to: '/phong-trong', label: 'Phòng trống', icon: 'search', roles: ['student'] },
   { to: '/don-dang-ky', label: 'Đơn đăng ký', icon: 'document', roles: ['student'] },
+  { to: '/hop-dong', label: 'Hợp đồng', icon: 'document', roles: ['student'] },
+  { to: '/hoa-don', label: 'Hóa đơn', icon: 'receipt', roles: ['student'] },
+  { to: '/nhuong-cho', label: 'Nhượng chỗ', icon: 'swap', roles: ['student'] },
+  { to: '/sua-chua', label: 'Sửa chữa', icon: 'wrench', roles: ['student'] },
+  { to: '/thong-bao', label: 'Thông báo', icon: 'bell', roles: ['student'] },
   { to: '/ho-so', label: 'Hồ sơ của tôi', icon: 'user', roles: ['student'] },
 
   { section: 'Nghiệp vụ KTX', roles: ['manager', 'admin'] },
@@ -18,9 +23,22 @@ const NAV_ITEMS = [
   { to: '/phong', label: 'Phòng & giường', icon: 'bed', roles: ['manager', 'admin'] },
   { to: '/sinh-vien', label: 'Sinh viên', icon: 'graduation', roles: ['manager', 'admin'] },
   { to: '/don-dang-ky', label: 'Đơn đăng ký', icon: 'clipboard', roles: ['manager', 'admin'] },
+  { to: '/hop-dong', label: 'Hợp đồng', icon: 'document', roles: ['manager', 'admin'] },
+  { to: '/hoa-don', label: 'Hóa đơn', icon: 'receipt', roles: ['manager', 'admin'] },
+  { to: '/nhuong-cho', label: 'Nhượng chỗ', icon: 'swap', roles: ['manager', 'admin'] },
+  { to: '/sua-chua', label: 'Sửa chữa', icon: 'wrench', roles: ['manager', 'admin'] },
+  { to: '/thong-bao', label: 'Thông báo', icon: 'bell', roles: ['manager', 'admin'] },
 
   { section: 'Quản trị hệ thống', roles: ['admin'] },
   { to: '/nguoi-dung', label: 'Người dùng', icon: 'users', roles: ['admin'] },
+
+  { section: 'Tài khoản', roles: ['student', 'manager', 'admin'] },
+  {
+    to: '/doi-mat-khau',
+    label: 'Đổi mật khẩu',
+    icon: 'shield',
+    roles: ['student', 'manager', 'admin'],
+  },
 ];
 
 function initials(name = '') {
