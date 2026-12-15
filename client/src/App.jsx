@@ -11,6 +11,12 @@ import Applications from './pages/Applications.jsx';
 import AvailableRooms from './pages/AvailableRooms.jsx';
 import Profile from './pages/Profile.jsx';
 import Users from './pages/Users.jsx';
+import Contracts from './pages/Contracts.jsx';
+import Invoices from './pages/Invoices.jsx';
+import Transfers from './pages/Transfers.jsx';
+import Notifications from './pages/Notifications.jsx';
+import Maintenance from './pages/Maintenance.jsx';
+import ChangePassword from './pages/ChangePassword.jsx';
 
 function RequireRole({ roles, children }) {
   const { user } = useAuth();
@@ -36,6 +42,12 @@ export default function App() {
             }
           />
           <Route path="don-dang-ky" element={<Applications />} />
+          <Route path="hop-dong" element={<Contracts />} />
+          <Route path="hoa-don" element={<Invoices />} />
+          <Route path="nhuong-cho" element={<Transfers />} />
+          <Route path="sua-chua" element={<Maintenance />} />
+          <Route path="thong-bao" element={<Notifications />} />
+          <Route path="doi-mat-khau" element={<ChangePassword />} />
           <Route
             path="ho-so"
             element={
