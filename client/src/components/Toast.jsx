@@ -22,7 +22,7 @@ export function ToastProvider({ children }) {
         {toasts.map((item) => (
           <div key={item.id} className={`toast toast-${item.type}`}>
             <span className="toast-icon">
-              <Icon name={item.type === 'error' ? 'alert' : 'check'} size={16} />
+              <Icon name={item.type === 'success' ? 'check' : 'alert'} size={16} />
             </span>
             <span>{item.message}</span>
           </div>
