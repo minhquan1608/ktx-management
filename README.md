@@ -75,15 +75,18 @@
 ## 🚀 Cài đặt & chạy
 
 ```bash
-# 1. Cài dependencies (từ thư mục gốc repo)
+# 1. Clone dự án về máy và di chuyển vào thư mục gốc
+git clone [https://github.com/trantuan321/ktx-management.git](https://github.com/trantuan321/ktx-management.git)
+cd ktx-management
+
+# 2. Cài dependencies
 npm install
 
-# 2. Tạo dữ liệu mẫu (tùy chọn – server tự seed ở lần chạy đầu)
+# 3. Tạo dữ liệu mẫu (tùy chọn – server tự seed ở lần chạy đầu)
 npm run seed
 
-# 3. Chạy đồng thời API + giao diện
+# 4. Chạy đồng thời API + giao diện
 npm run dev
-```
 
 | Thành phần | URL |
 |---|---|
