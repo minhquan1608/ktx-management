@@ -76,7 +76,7 @@
 
 ```bash
 # 1. Clone dự án về máy và di chuyển vào thư mục gốc
-git clone [https://github.com/trantuan321/ktx-management.git](https://github.com/trantuan321/ktx-management.git)
+git clone https://github.com/trantuan321/ktx-management.git
 cd ktx-management
 
 # 2. Cài dependencies
