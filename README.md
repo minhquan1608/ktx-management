@@ -128,6 +128,10 @@ docker compose up -d --build   # http://localhost:4000
 
 ## 👤 Tài khoản demo
 
+🌐 **Bản demo trực tuyến (Render):** https://ktx-management-c4c7.onrender.com/login
+
+> Lần truy cập đầu tiên có thể chờ 30–60 giây do dịch vụ free tier khởi động lại; sau đó dùng tài khoản bên dưới để đăng nhập.
+
 | Vai trò | Username | Password | Ghi chú |
 |---|---|---|---|
 | Quản trị viên | `admin` | `Admin@123` | Toàn quyền + quản lý người dùng |
