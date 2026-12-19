@@ -196,6 +196,5 @@ claim `tv` nên token cũ bị 401.
 - [Kế hoạch kiểm thử](08-test-plan.md)
 - [Kịch bản demo Sprint 3](09-demo-script.md)
 - [Báo cáo bổ sung Sprint 3 – nhập tài khoản từ Excel & đổi mật khẩu](16-sprint3-bo-sung.md)
-- [Slide Sprint 3 (HTML)](slides/sprint3.html)
-- [Slide Sprint 3 (PPTX)](slides/Sprint%203%20Review%20-%20He%20thong%20Quan%20ly%20Ky%20tuc%20xa.pptx)
+- [Slide Sprint 3](slides/Sprint%203%20Review%20-%20He%20thong%20Quan%20ly%20Ky%20tuc%20xa.pptx)
 - [Báo cáo Sprint 2](14-sprint2-report.md)
