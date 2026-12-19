@@ -118,4 +118,4 @@ Sprint 1 đạt 100% mục tiêu đề ra. Hệ thống đã có nền tảng k�
 - [Wireframe](07-wireframe.md) · [Bản xem trực quan](wireframes/index.html)
 - [Kế hoạch kiểm thử](08-test-plan.md)
 - [Kịch bản demo](09-demo-script.md)
-- [Slide báo cáo](slides/sprint1.html)
+- [Slide báo cáo](slides/Sprint%201%20Review%20-%20H%E1%BB%87%20th%E1%BB%91ng%20Qu%E1%BA%A3n%20l%C3%BD%20K%C3%BD%20t%C3%BAc%20x%C3%A1.pptx)
