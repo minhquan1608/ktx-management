@@ -156,4 +156,4 @@ hoàn thiện luồng đăng tin nhượng chỗ và thông báo hai chiều.
 - [Quy tắc tính phí & hóa đơn](13-quy-tac-tinh-phi.md)
 - [ERD](05-erd.md) · [Kiến trúc & API](06-kien-truc.md)
 - [Kế hoạch kiểm thử](08-test-plan.md)
-- [Slide báo cáo Sprint 2 (HTML)](slides/sprint2.html) · [bản PPTX theo template HUST](slides/Sprint%202%20Review%20-%20He%20thong%20Quan%20ly%20Ky%20tuc%20xa.pptx)
+- [Slide báo cáo Sprint 2](slides/Sprint%202%20Review%20-%20He%20thong%20Quan%20ly%20Ky%20tuc%20xa.pptx)
