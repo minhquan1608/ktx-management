@@ -201,8 +201,7 @@ ktx-management/
 | 22 | [Ma trận truy vết](docs/22-traceability.md) | PBI → Use Case → API/UI → Test, bao phủ 75 endpoint |
 | 23 | [Deployment Guide](docs/23-deployment.md) | Cài đặt local, build production, Docker, CI, sao lưu – phục hồi |
 | 24 | [Tổng hợp nhiệm vụ kỹ thuật](docs/24-engineering-summary.md) | Thống kê định lượng, phân công, đóng góp nhóm |
-| 25 | [Kịch bản thuyết trình BTL](docs/25-script-bao-cao-btl.md) | Phân vai, lời thoại theo 18 slide, Q&A dự phòng |
-| 26 | [Tổng quan hệ thống](docs/26-tong-quan-he-thong.md) | **Một file duy nhất**: bài toán, kiến trúc, dữ liệu, nghiệp vụ, bảo mật, API, kiểm thử, triển khai, kết quả |
+| 25 | [Tổng quan hệ thống](docs/25-tong-quan-he-thong.md) | **Một file duy nhất**: bài toán, kiến trúc, dữ liệu, nghiệp vụ, bảo mật, API, kiểm thử, triển khai, kết quả |
 | — | [Slide Sprint 1](docs/slides/Sprint%201%20Review%20-%20H%E1%BB%87%20th%E1%BB%91ng%20Qu%E1%BA%A3n%20l%C3%BD%20K%C3%BD%20t%C3%BAc%20x%C3%A1.pptx) · [Slide Sprint 2](docs/slides/Sprint%202%20Review%20-%20He%20thong%20Quan%20ly%20Ky%20tuc%20xa.pptx) · [Slide Sprint 3](docs/slides/Sprint%203%20Review%20-%20He%20thong%20Quan%20ly%20Ky%20tuc%20xa.pptx) | Bộ slide HTML, điều hướng bằng ← → |
 
 > Mở file HTML trực tiếp bằng trình duyệt (không cần server).
