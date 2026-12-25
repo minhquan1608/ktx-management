@@ -1,4 +1,77 @@
 import { db } from './db.js';
+import { conflict } from './errors.js';
+
+export function assertBuildingGenderCompatible(studentGender, buildingGender, buildingName = '') {
+  if (!buildingGender || buildingGender === 'mixed') return;
+  if (studentGender !== buildingGender) {
+    const targetLabel = buildingGender === 'male' ? 'nam' : 'nữ';
+    const buildingSuffix = buildingName ? ` (${buildingName})` : '';
+    throw conflict(
+      `Giới tính sinh viên không phù hợp với khu tòa nhà dành cho ${targetLabel}${buildingSuffix}.`,
+    );
+  }
+}
+
+export function assertNoHistoricalLedger({ studentId, bedId, roomId, buildingId }) {
+  let contractsCount = 0;
+  let invoicesCount = 0;
+  let label = 'dữ liệu';
+
+  if (studentId !== undefined) {
+    label = 'hồ sơ sinh viên';
+    contractsCount = db.prepare('SELECT COUNT(*) AS c FROM contracts WHERE student_id = ?').get(studentId).c;
+    invoicesCount = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM invoices i
+         JOIN contracts c ON c.id = i.contract_id
+         WHERE c.student_id = ?`,
+      )
+      .get(studentId).c;
+  } else if (bedId !== undefined) {
+    label = 'giường';
+    contractsCount = db.prepare('SELECT COUNT(*) AS c FROM contracts WHERE bed_id = ?').get(bedId).c;
+    invoicesCount = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM invoices i
+         JOIN contracts c ON c.id = i.contract_id
+         WHERE c.bed_id = ?`,
+      )
+      .get(bedId).c;
+  } else if (roomId !== undefined) {
+    label = 'phòng';
+    contractsCount = db.prepare('SELECT COUNT(*) AS c FROM contracts WHERE room_id = ?').get(roomId).c;
+    invoicesCount = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM invoices i
+         JOIN contracts c ON c.id = i.contract_id
+         WHERE c.room_id = ?`,
+      )
+      .get(roomId).c;
+  } else if (buildingId !== undefined) {
+    label = 'tòa nhà';
+    contractsCount = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM contracts c
+         JOIN rooms r ON r.id = c.room_id
+         WHERE r.building_id = ?`,
+      )
+      .get(buildingId).c;
+    invoicesCount = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM invoices i
+         JOIN contracts c ON c.id = i.contract_id
+         JOIN rooms r ON r.id = c.room_id
+         WHERE r.building_id = ?`,
+      )
+      .get(buildingId).c;
+  }
+
+  if (contractsCount > 0 || invoicesCount > 0) {
+    throw conflict(
+      `Không thể xóa ${label} đã phát sinh ${contractsCount} hợp đồng và ${invoicesCount} hóa đơn lịch sử (cần lưu giữ để đối soát và truy thu công nợ).`,
+    );
+  }
+}
 
 export function today() {
   return new Date().toISOString().slice(0, 10);

@@ -35,21 +35,52 @@ function buildInvoiceValues({
   electricityPrice = ELECTRICITY_PRICE,
   waterPrice = WATER_PRICE,
 }) {
+  const numRoomFee = Number(roomFee ?? 0);
+  const numElecStart = Number(electricityStart ?? 0);
+  const numElecEnd = Number(electricityEnd ?? 0);
+  const numWaterStart = Number(waterStart ?? 0);
+  const numWaterEnd = Number(waterEnd ?? 0);
+  const numElecPrice = Number(electricityPrice);
+  const numWaterPrice = Number(waterPrice);
+
+  const allNums = [
+    numRoomFee,
+    numElecStart,
+    numElecEnd,
+    numWaterStart,
+    numWaterEnd,
+    numElecPrice,
+    numWaterPrice,
+  ];
+  if (allNums.some((n) => !Number.isFinite(n))) {
+    throw badRequest('Giá trị tiền hoặc chỉ số điện/nước không hợp lệ.');
+  }
+  if (numRoomFee < 0) {
+    throw badRequest('Tiền phòng không được nhỏ hơn 0.');
+  }
+  if (numElecPrice < 0 || numWaterPrice < 0) {
+    throw badRequest('Đơn giá điện/nước không được nhỏ hơn 0.');
+  }
+  if (numElecStart < 0 || numElecEnd < 0 || numWaterStart < 0 || numWaterEnd < 0) {
+    throw badRequest('Chỉ số điện/nước không được âm.');
+  }
+
+  // Lưu ý: giữ nguyên quy tắc docs/13-quy-tac-tinh-phi.md (max(0, end - start)) khi chỉ số cuối < đầu
   const calculated = calculateInvoice({
-    roomFee,
-    electricityStart,
-    electricityEnd,
-    waterStart,
-    waterEnd,
-    electricityPrice,
-    waterPrice,
+    roomFee: numRoomFee,
+    electricityStart: numElecStart,
+    electricityEnd: numElecEnd,
+    waterStart: numWaterStart,
+    waterEnd: numWaterEnd,
+    electricityPrice: numElecPrice,
+    waterPrice: numWaterPrice,
   });
   return {
     ...calculated,
-    electricityStart: Number(electricityStart ?? 0),
-    electricityEnd: Number(electricityEnd ?? 0),
-    waterStart: Number(waterStart ?? 0),
-    waterEnd: Number(waterEnd ?? 0),
+    electricityStart: numElecStart,
+    electricityEnd: numElecEnd,
+    waterStart: numWaterStart,
+    waterEnd: numWaterEnd,
   };
 }
 
@@ -242,6 +273,9 @@ router.put('/:id', authorize('manager', 'admin'), (req, res) => {
   const id = Number(req.params.id);
   const current = db.prepare('SELECT * FROM invoices WHERE id = ?').get(id);
   if (!current) throw notFound('Không tìm thấy hóa đơn.');
+  if (current.status === 'paid') {
+    throw conflict('Hóa đơn đã thanh toán không thể chỉnh sửa hoặc đảo trạng thái.');
+  }
 
   const body = req.body || {};
   const values = buildInvoiceValues({

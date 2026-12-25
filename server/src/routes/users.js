@@ -110,11 +110,19 @@ router.put('/:id', (req, res) => {
     throw forbidden('Bạn không thể tự khóa hoặc tự hạ quyền tài khoản của mình.');
   }
 
-  const studentId = validateStudentLink(role, pick('studentId', current.student_id), id);
+  const rawStudentId = pick('studentId', current.student_id);
+  const studentId =
+    role === 'student' && !isActive && !rawStudentId
+      ? null
+      : validateStudentLink(role, rawStudentId, id);
+
+  const shouldBumpToken =
+    !isActive || role !== current.role || studentId !== current.student_id;
 
   db.prepare(
     `UPDATE users
-     SET full_name = ?, role = ?, email = ?, phone = ?, student_id = ?, is_active = ?
+     SET full_name = ?, role = ?, email = ?, phone = ?, student_id = ?, is_active = ?,
+         token_version = token_version + ?
      WHERE id = ?`,
   ).run(
     fullName,
@@ -123,6 +131,7 @@ router.put('/:id', (req, res) => {
     pick('phone', current.phone) || null,
     studentId,
     isActive ? 1 : 0,
+    shouldBumpToken ? 1 : 0,
     id,
   );
 
@@ -137,10 +146,9 @@ router.post('/:id/reset-password', (req, res) => {
   if (!password || String(password).length < 6) {
     throw badRequest('Mật khẩu mới phải có ít nhất 6 ký tự.');
   }
-  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(
-    hashPassword(String(password)),
-    id,
-  );
+  db.prepare(
+    'UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?',
+  ).run(hashPassword(String(password)), id);
   res.json({ updated: true });
 });
 

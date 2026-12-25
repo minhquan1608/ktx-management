@@ -124,9 +124,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_applications_pending_student
 CREATE TABLE IF NOT EXISTS contracts (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   contract_code TEXT,
-  student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
-  room_id    INTEGER NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
-  bed_id     INTEGER NOT NULL REFERENCES beds(id) ON DELETE CASCADE,
+  student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE RESTRICT,
+  room_id    INTEGER NOT NULL REFERENCES rooms(id) ON DELETE RESTRICT,
+  bed_id     INTEGER NOT NULL REFERENCES beds(id) ON DELETE RESTRICT,
   start_date TEXT    NOT NULL,
   end_date   TEXT,
   deposit    REAL    NOT NULL DEFAULT 0,
@@ -216,7 +216,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_transfer_requests_pending
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS invoices (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
-  contract_id     INTEGER NOT NULL REFERENCES contracts(id) ON DELETE CASCADE,
+  contract_id     INTEGER NOT NULL REFERENCES contracts(id) ON DELETE RESTRICT,
   period          TEXT    NOT NULL, -- YYYY-MM
   room_fee        REAL    NOT NULL DEFAULT 0,
   electricity_fee REAL    NOT NULL DEFAULT 0,

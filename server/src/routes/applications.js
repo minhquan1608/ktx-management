@@ -3,7 +3,7 @@ import { db, transaction } from '../db.js';
 import { authenticate, authorize } from '../middleware.js';
 import { badRequest, conflict, forbidden, notFound } from '../errors.js';
 import { applicationDTO } from '../serializers.js';
-import { addMonths, createContract, today } from '../contracts.js';
+import { addMonths, assertBuildingGenderCompatible, createContract, today } from '../contracts.js';
 
 const router = Router();
 router.use(authenticate);
@@ -117,9 +117,11 @@ router.post('/:id/approve', authorize('manager', 'admin'), (req, res) => {
     const bed = db
       .prepare(
         `SELECT bd.*, r.capacity, r.status AS room_status,
+                b.gender AS building_gender, b.name AS building_name,
                 (SELECT COUNT(*) FROM beds x WHERE x.room_id = bd.room_id AND x.status = 'occupied') AS occupied
          FROM beds bd
          JOIN rooms r ON r.id = bd.room_id
+         JOIN buildings b ON b.id = r.building_id
          WHERE bd.id = ?`,
       )
       .get(Number(bedId));
@@ -133,6 +135,7 @@ router.post('/:id/approve', authorize('manager', 'admin'), (req, res) => {
     if (bed.occupied >= bed.capacity) {
       throw conflict('Phòng đã đầy, không thể xếp thêm sinh viên.');
     }
+    assertBuildingGenderCompatible(student.gender, bed.building_gender, bed.building_name);
 
     db.prepare("UPDATE beds SET status = 'occupied' WHERE id = ?").run(bed.id);
     db.prepare("UPDATE students SET bed_id = ?, updated_at = datetime('now') WHERE id = ?").run(

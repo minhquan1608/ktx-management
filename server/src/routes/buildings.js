@@ -3,6 +3,7 @@ import { db } from '../db.js';
 import { authenticate, authorize } from '../middleware.js';
 import { badRequest, conflict, notFound } from '../errors.js';
 import { buildingDTO } from '../serializers.js';
+import { assertNoHistoricalLedger } from '../contracts.js';
 
 const router = Router();
 router.use(authenticate);
@@ -115,6 +116,7 @@ router.delete('/:id', authorize('manager', 'admin'), (req, res) => {
   if (occupied > 0) {
     throw conflict('Không thể xóa tòa nhà đang có sinh viên ở. Hãy chuyển/trả phòng trước.');
   }
+  assertNoHistoricalLedger({ buildingId: id });
 
   db.prepare('DELETE FROM buildings WHERE id = ?').run(id);
   res.json({ deleted: true });

@@ -3,7 +3,13 @@ import { db, transaction } from '../db.js';
 import { authenticate, authorize } from '../middleware.js';
 import { badRequest, conflict, forbidden, notFound } from '../errors.js';
 import { contractDTO, contractEventDTO, invoiceDTO } from '../serializers.js';
-import { addMonths, createContract, logContractEvent, today } from '../contracts.js';
+import {
+  addMonths,
+  assertBuildingGenderCompatible,
+  createContract,
+  logContractEvent,
+  today,
+} from '../contracts.js';
 
 const router = Router();
 router.use(authenticate);
@@ -139,13 +145,18 @@ router.post('/', authorize('manager', 'admin'), (req, res) => {
   const bed = db
     .prepare(
       `SELECT bd.*, r.capacity, r.status AS room_status,
+              b.gender AS building_gender, b.name AS building_name,
               (SELECT COUNT(*) FROM beds x WHERE x.room_id = bd.room_id AND x.status = 'occupied') AS occupied
-       FROM beds bd JOIN rooms r ON r.id = bd.room_id WHERE bd.id = ?`,
+       FROM beds bd
+       JOIN rooms r ON r.id = bd.room_id
+       JOIN buildings b ON b.id = r.building_id
+       WHERE bd.id = ?`,
     )
     .get(bedId);
   if (!bed) throw notFound('Không tìm thấy giường.');
   if (bed.status !== 'available') throw conflict('Giường không còn trống.');
   if (bed.room_status !== 'available') throw conflict('Phòng đang bảo trì hoặc đóng.');
+  assertBuildingGenderCompatible(student.gender, bed.building_gender, bed.building_name);
 
   const startDate = body.startDate ? String(body.startDate).slice(0, 10) : today();
   const endDate = body.endDate ? String(body.endDate).slice(0, 10) : addMonths(startDate, 12);
@@ -252,16 +263,24 @@ router.post('/:id/change-room', authorize('manager', 'admin'), (req, res) => {
   if (!bedId) throw badRequest('Vui lòng chọn giường mới.');
   if (bedId === contract.bed_id) throw badRequest('Giường mới phải khác giường hiện tại.');
 
+  const student = db.prepare('SELECT id, gender FROM students WHERE id = ?').get(contract.student_id);
   const bed = db
     .prepare(
       `SELECT bd.*, r.capacity, r.status AS room_status,
+              b.gender AS building_gender, b.name AS building_name,
               (SELECT COUNT(*) FROM beds x WHERE x.room_id = bd.room_id AND x.status = 'occupied') AS occupied
-       FROM beds bd JOIN rooms r ON r.id = bd.room_id WHERE bd.id = ?`,
+       FROM beds bd
+       JOIN rooms r ON r.id = bd.room_id
+       JOIN buildings b ON b.id = r.building_id
+       WHERE bd.id = ?`,
     )
     .get(bedId);
   if (!bed) throw notFound('Không tìm thấy giường mới.');
   if (bed.status !== 'available') throw conflict('Giường mới không còn trống.');
   if (bed.room_status !== 'available') throw conflict('Phòng mới đang bảo trì hoặc đóng.');
+  if (student) {
+    assertBuildingGenderCompatible(student.gender, bed.building_gender, bed.building_name);
+  }
 
   transaction(() => {
     db.prepare("UPDATE beds SET status = 'available' WHERE id = ?").run(contract.bed_id);

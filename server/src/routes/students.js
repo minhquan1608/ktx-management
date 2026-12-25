@@ -1,8 +1,9 @@
 import express, { Router } from 'express';
-import { db } from '../db.js';
+import { db, transaction } from '../db.js';
 import { authenticate, authorize } from '../middleware.js';
 import { badRequest, conflict, notFound } from '../errors.js';
 import { studentDTO } from '../serializers.js';
+import { assertNoHistoricalLedger } from '../contracts.js';
 import {
   EXCEL_MIME,
   buildTemplateWorkbook,
@@ -187,7 +188,13 @@ router.delete('/:id', authorize('manager', 'admin'), (req, res) => {
   if (student.bed_id) {
     throw conflict('Sinh viên đang nội trú, không thể xóa hồ sơ. Hãy xử lý trả phòng trước.');
   }
-  db.prepare('DELETE FROM students WHERE id = ?').run(id);
+  assertNoHistoricalLedger({ studentId: id });
+  transaction(() => {
+    db.prepare(
+      'UPDATE users SET is_active = 0, token_version = token_version + 1 WHERE student_id = ?',
+    ).run(id);
+    db.prepare('DELETE FROM students WHERE id = ?').run(id);
+  });
   res.json({ deleted: true });
 });
 
